@@ -1,1 +1,14 @@
-{}
+{
+  "scholar": {
+    "asOf": "2026-12-06",
+    "citations": 76,
+    "hIndex": 6,
+    "i10Index": 2,
+    "profileEntries": 29
+  },
+  "peerReview": {
+    "asOf": "2026-12-06",
+    "records": 83,
+    "manuscripts": 45
+  }
+}
