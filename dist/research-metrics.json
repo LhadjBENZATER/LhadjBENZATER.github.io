@@ -3,22 +3,22 @@
   "provenance": "User-supplied Google Scholar snapshot and Web of Science review-record list; not a live feed.",
   "scholar": {
     "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ&hl=fr",
-    "citations": 68,
-    "hIndex": 5,
+    "citations": 76,
+    "hIndex": 6,
     "i10Index": 2,
-    "profileEntries": 28,
+    "profileEntries": 29,
     "since2021": {
       "citations": 68,
       "hIndex": 5,
       "i10Index": 2
     },
-    "asOf": "2026-11-21"
+    "asOf": "2026-12-06"
   },
   "peerReview": {
     "url": "https://www.webofscience.com/wos/author/record/KBB-2975-2024",
     "researcherId": "KBB-2975-2024",
-    "records": 76,
-    "manuscripts": 43,
+    "records": 83,
+    "manuscripts": 45,
     "journals": [
       {
         "name": "Scientific Reports",
@@ -85,6 +85,6 @@
         "manuscripts": 1
       }
     ],
-    "asOf": "2026-11-21"
+    "asOf": "2026-12-06"
   }
 }
