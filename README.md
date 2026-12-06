@@ -40,15 +40,15 @@ Use GitHub's file editor to edit `metrics-overrides.json`, then commit. The buil
 {
   "scholar": {
     "asOf": "2026-11-21",
-    "citations": 68,
-    "hIndex": 5,
+    "citations": 76,
+    "hIndex": 6,
     "i10Index": 2,
-    "profileEntries": 28
+    "profileEntries": 29
   },
   "peerReview": {
-    "asOf": "2026-11-21",
-    "records": 76,
-    "manuscripts": 43
+    "asOf": "2026-12-07",
+    "records": 83,
+    "manuscripts": 45
   },
   "publicationCitations": {
     "10.1002/ett.70000": 17
