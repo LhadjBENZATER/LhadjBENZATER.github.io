@@ -1,38 +1,69 @@
-name: Publish research portfolio
+name: Refresh and publish research portfolio
 on:
+  schedule:
+    - cron: '0 7 * * 0' # Sunday 08:00 in Algiers
+  workflow_dispatch:
   push:
     branches: [main]
-  workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: research-pages
+  group: research-pages-${{ github.ref_name }}
   cancel-in-progress: false
 jobs:
-  publish:
-    if: github.ref == 'refs/heads/main'
+  check:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          persist-credentials: false
-      - name: Check and collect portfolio files
+          python-version: '3.13'
+      - name: Test source matching and fallback
+        run: python test_portfolio.py -v
+      - name: Refresh dated records
+        if: github.event_name != 'push'
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: python refresh_portfolio.py
+      - name: Validate publication data and site files
         run: |
           set -eu
-          mkdir -p _site
+          python -m unittest test_portfolio.Test.test_catalogue
+          mkdir _site
           for file in index.html style.css app.js profile.js publications.js; do
             test -s "dist/$file"
             cp "dist/$file" _site/
           done
           for file in _site/*.js; do node --check "$file"; done
-      - uses: actions/configure-pages@v5
+      - name: Save verified snapshots
+        if: github.event_name != 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git add dist/publications.js
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Update dated publication and citation records'
+            git push
+          fi
       - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
         with:
           path: _site
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
       - id: deployment
         uses: actions/deploy-pages@v5
