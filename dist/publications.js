@@ -40,7 +40,7 @@ const papers = [
     "venue": "Circuits, Systems, and Signal Processing 45 (3), 2109–2122, 2026",
     "year": 2026,
     "type": "Journal",
-    "doi": "",
+    "doi": "10.1007/s00034-025-03316-1",
     "citations": 6,
     "source": "Google Scholar",
     "checked": "2026-12-12",
@@ -52,7 +52,7 @@ const papers = [
     "venue": "Physica Scripta, vol. 100, no. 105534, 2025",
     "year": 2025,
     "type": "Journal",
-    "doi": "",
+    "doi": "10.1088/1402-4896/ae0bc0",
     "citations": 2,
     "source": "Google Scholar",
     "checked": "2026-12-12",
@@ -76,7 +76,7 @@ const papers = [
     "venue": "ICAIRES 2023, Cham: Springer Nature Switzerland, pp. 333–343, Nov. 2023",
     "year": 2023,
     "type": "International conference",
-    "doi": "",
+    "doi": "10.1007/978-3-031-60632-8_28",
     "citations": 8,
     "source": "Google Scholar",
     "checked": "2026-12-12",
@@ -99,7 +99,7 @@ const papers = [
     "venue": "IC2EM 2025, IEEE, pp. 1–6, May 2025",
     "year": 2025,
     "type": "International conference",
-    "doi": "",
+    "doi": "10.1109/IC2EM63689.2025.11100394",
     "citations": 7,
     "source": "Google Scholar",
     "checked": "2026-12-12",
@@ -111,7 +111,7 @@ const papers = [
     "venue": "IC2EM 2025, IEEE, pp. 1–6, May 2025",
     "year": 2025,
     "type": "International conference",
-    "doi": "",
+    "doi": "10.1109/IC2EM63689.2025.11100941",
     "citations": 2,
     "source": "Google Scholar",
     "checked": "2026-12-12",
@@ -123,7 +123,7 @@ const papers = [
     "venue": "EUSIPCO 2025, Palermo, Italy, pp. 2732–2736",
     "year": 2025,
     "type": "International conference",
-    "doi": "",
+    "doi": "10.23919/eusipco63237.2025.11226247",
     "citations": 4,
     "source": "Google Scholar",
     "checked": "2026-12-12",
@@ -204,7 +204,7 @@ const papers = [
     "venue": "ICSMACS’26, Cultural Center, Algiers, Algeria, June 2026",
     "year": 2026,
     "type": "International conference",
-    "doi": "",
+    "doi": "10.1109/ICSMACS68968.2026.11628090",
     "citations": 1,
     "source": "Google Scholar",
     "checked": "2026-12-12",
@@ -216,7 +216,7 @@ const papers = [
     "venue": "ICSMACS’26, Cultural Center, Algiers, Algeria, June 2026",
     "year": 2026,
     "type": "International conference",
-    "doi": "",
+    "doi": "10.1109/ICSMACS68968.2026.11628492",
     "citations": null,
     "source": "",
     "checked": ""
@@ -260,7 +260,7 @@ const papers = [
     "venue": "CISTEM, Constantine, Algeria, 2026",
     "year": 2026,
     "type": "International conference",
-    "doi": "",
+    "doi": "10.1109/cistem68888.2026.11807664",
     "citations": null,
     "source": "",
     "checked": ""
@@ -431,3 +431,5 @@ const papers = [
     "checked": ""
   }
 ]
+
+const scholarStats = {"citations": 75, "h_index": 6, "i10_index": 2, "date": "2026-12-13", "via": "supplied snapshot"}

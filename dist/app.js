@@ -17,14 +17,18 @@ a.innerHTML='<svg aria-hidden="true" viewBox="0 0 42 42"><path d="'+icons[i]+'"/
 let box=el('div',a);el('h3',box,title);el('p',box,desc)})
 for(let [entries,id,tag,head] of [[profile.projects,'work','details','summary'],[profile.activities,'service','article','h3']])for(let [name,body] of entries){let row=el(tag,$(id));el(head,row,name);el('p',row,body)}
 $('work').firstChild.open=true
+$('impact').textContent='Google Scholar   ·   '+scholarStats.citations+' citations   ·   h-index '+scholarStats.h_index+'   ·   i10-index '+scholarStats.i10_index
+$('snapshot').textContent='Profile totals as of '+scholarStats.date+' ('+scholarStats.via+')'
+for (const kind of new Set(papers.map(p=>p.type))) {
+ if(!Array.from($('kind').options).some(o=>o.value===kind))el('option',$('kind'),kind)
+}
 let limit=5
 function show(){
 let q=$('query').value.toLowerCase().trim(),type=$('kind').value,order=$('sort').selectedIndex
 let list=papers.filter(p=>(!type||p.type===type)&&[p.title,p.authors,p.venue,p.year,p.doi].join(' ').toLowerCase().includes(q))
 let priority=p=>p.title.startsWith('Multivector')?3:p.citations!=null?2:p.title.startsWith('Improved Signal Quality')?1:0
-list.sort((a,b)=>[(b.citations??-1)-(a.citations??-1),0,0,priority(b)-priority(a)][order]||(order===2?a.year-b.year:b.year-a.year))
-const counted=list.filter(p=>p.citations!=null)
-$('subtotal').textContent=counted.length && new Set(counted.map(p=>p.source+p.checked)).size===1 ? counted.reduce((s,p)=>s+p.citations,0)+' citations across '+counted.length+' of '+list.length+' records · '+counted[0].source+' · '+counted[0].checked : counted.length+' of '+list.length+' records with citation counts'
+list.sort((a,b)=>[(b.citations??-1)-(a.citations??-1),0,0,priority(b)-priority(a),(b.crossref??-1)-(a.crossref??-1)][order]||(order===2?a.year-b.year:b.year-a.year))
+$('subtotal').textContent=list.filter(p=>p.citations!=null).length+' of '+list.length+' matching records have Scholar counts.'
 $('results').replaceChildren()
 $('status').textContent=list.length?'Showing '+Math.min(limit,list.length)+' of '+list.length+' publications':'No matches. Try a different title or publication type.'
 for(let p of list.slice(0,limit)){
@@ -33,6 +37,7 @@ el('h3',row,p.title);el('p',row,p.authors);el('p',row,p.venue)
 let doi='https://doi.org/'+p.doi
 if(p.doi)el('a',row,'DOI '+p.doi).href=doi
 if(p.citations!=null){let line=el('span',row,p.citations+' citation'+(p.citations===1?'':'s')+' · ');line.className='count';let link=el('a',line,p.source);if(/^https:\/\//.test(p.url||''))link.href=p.url;else if(p.doi)link.href=doi;line.append(' · Snapshot '+p.checked)}
+if(p.crossref!=null){let line=el('span',row,p.crossref+' citation'+(p.crossref===1?'':'s')+' · ');line.className='count';el('a',line,'Crossref').href='https://api.crossref.org/works/'+encodeURIComponent(p.doi);line.append(' · Snapshot '+p.crossrefDate)}
 }
 $('more').hidden=limit>=list.length}
 for(let id of ['kind','query','sort'])$(id).oninput=()=>{limit=5;show()}
