@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edit portfolio | H. A. Benzater</title>
 <style>
+[hidden]{display:none!important}
 *{box-sizing:border-box}body{margin:0;background:#f2f6f7;color:#102443;font:16px/1.5 Arial,sans-serif}
 main,header div{width:min(92%,780px);margin:auto}header{background:#0c2942;color:white;padding:22px 0}header div,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 header b{font: bold 21px Georgia}header a{color:#80e5d3}h1,h2{font-family:Georgia;margin:0}h1{font-size:clamp(32px,5vw,44px);margin-top:32px}p{color:#485d70;margin:6px 0 16px}section{background:white;border:1px solid #dae4e7;border-radius:14px;padding:clamp(16px,4vw,30px);margin:22px 0}
@@ -22,8 +23,8 @@ label{display:block;font-weight:bold;margin-bottom:15px}input,textarea,select,bu
 <div class="row"><button class="primary" id="save">Apply to draft</button><button type="button" id="clear">Use automatic count</button></div>
 <div role="status" id="notice"></div></form></section>
 <section><div class="row"><h2>Review draft</h2><button id="undo" disabled>Undo last change</button></div><ul id="log"></ul>
-<p id="instructions">Changes stay in this tab until you save them. Download the file, then upload it to the linked GitHub folder and commit to main. Keep the filename <b>changes.js</b>. Reload the editor after deployment before starting another draft.</p>
-<div class="row"><button id="download" class="primary" disabled>Download changes.js</button><a class="link" id="upload" href="https://github.com/LhadjBENZATER/LhadjBENZATER.github.io/upload/main/dist" target="_blank" rel="noopener">Open GitHub upload ↗</a></div></section>
+<p id="instructions">Changes stay in this tab until you save them. Download the file, then upload it to the linked GitHub folder and commit to main. Keep the filename <b>changes&#46;js</b>. Reload the editor after deployment before starting another draft.</p>
+<div class="row"><button id="download" class="primary" disabled>Download changes&#46;js</button><a class="link" id="upload" href="https://github.com/LhadjBENZATER/LhadjBENZATER.github.io/upload/main/dist" target="_blank" rel="noopener">Open GitHub upload ↗</a></div></section>
 <footer>Only enter public research information. Never enter passwords or API keys.</footer></main>
 <script src="profile.js"></script><script src="publications.js"></script><script src="changes.js"></script>
 <script src="merge.js"></script><script src="editor.js"></script></html>
