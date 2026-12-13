@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="style.css">
 <style>
 .identity{display:flex;align-items:center;gap:22px;margin:18px 0 20px}.identity h1{margin:0;font-size:clamp(3.25rem,5vw,5rem)}.portrait{width:96px;height:96px;border-radius:50%;box-shadow:0 0 0 3px #0c2942,0 0 0 5px #70dfcd;flex:none}.hero #bio{max-width:min(49%,555px)}@media(max-width:950px){.hero #bio{max-width:62%}}@media(max-width:700px){.hero .wrap{display:block}.hero #bio{max-width:100%}.identity{display:contents}.portrait{float:left;width:72px;height:72px;margin:3px 20px 20px 5px}.hero .location{position:absolute;top:68px;left:100px;font-size:.77rem}.identity h1{clear:both;font-size:clamp(2.3rem,10vw,4rem);margin-bottom:16px}}
+footer .wrap{flex-wrap:wrap;gap:10px}@media(max-width:520px){footer span{width:100%}}
 </style>
 <body id="home"><header><div class="wrap"><a href="#home" class="brand"><svg width="42" height="38" viewBox="0 0 42 38" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M2 18v3m6-9v14M14 6v25M20 2v34m6-25v16m6-20v24m6-16v8"/></svg>H. A. Benzater</a><button id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav"><a href="#home">Overview</a><a href="#research">Research</a><a href="#publications">Publications</a><a href="#projects">Projects</a><a href="#activities">Academic activities</a></nav></div></header>
 <main><div class="hero"><canvas aria-hidden="true"></canvas><div class="wrap"><div class="location"><svg viewBox="0 0 24 24"><path d="M12 22Q4 14 4 10a8 8 0 1 1 16 0Q20 14 12 22Z"/><circle cx="12" cy="10" r="3"/></svg><span id="city"></span></div>
@@ -17,5 +18,5 @@
 <p id="status" role="status"></p><div id="results"></div><button id="more">Show more</button></section></div>
 <section id="projects" class="wrap"><h2>Ongoing projects</h2><div id="work"></div></section>
 <section id="activities" class="wrap"><h2>Academic activities</h2><div id="service"></div></section></main>
-<footer><div class="wrap"><span>Hadj Abdelkader Benzater</span><a href="#home">Back to top</a></div></footer>
-<script src="profile.js"></script><script src="publications.js"></script><script src="app.js"></script></body></html>
+<footer><div class="wrap"><span>Hadj Abdelkader Benzater</span><a href="edit.html">Edit portfolio</a><a href="#home">Back to top</a></div></footer>
+<script src="profile.js"></script><script src="publications.js"></script><script src="changes.js"></script><script src="merge.js"></script><script src="app.js"></script></body></html>

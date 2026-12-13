@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit portfolio | H. A. Benzater</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f7;color:#102443;font:16px/1.5 Arial,sans-serif}
+main,header div{width:min(92%,780px);margin:auto}header{background:#0c2942;color:white;padding:22px 0}header div,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header b{font: bold 21px Georgia}header a{color:#80e5d3}h1,h2{font-family:Georgia;margin:0}h1{font-size:clamp(32px,5vw,44px);margin-top:32px}p{color:#485d70;margin:6px 0 16px}section{background:white;border:1px solid #dae4e7;border-radius:14px;padding:clamp(16px,4vw,30px);margin:22px 0}
+label{display:block;font-weight:bold;margin-bottom:15px}input,textarea,select,button,.link{font:inherit;border:1px solid #adbec7;border-radius:7px;padding:11px 13px;color:inherit;background:white}input,select,textarea{width:100%;display:block;margin-top:5px;min-width:0}textarea{resize:vertical}button,.link{font-weight:bold;cursor:pointer;color:#006962;text-decoration:none;display:inline-block}button:hover,.link:hover{border-color:#006962}.primary{background:#006962;color:white;border-color:#006962}.row label{flex:1 1 175px;min-width:0}#info{background:#edf7f5;padding:14px;border-left:3px solid #008277;overflow-wrap:anywhere}li{overflow-wrap:anywhere;margin:9px 0}#notice{color:#006962;font-weight:bold;margin:12px 0 0}small{display:block;margin-top:7px;color:#485d70}button:disabled{opacity:.5;cursor:default}a{color:#006962}summary{cursor:pointer}footer{padding-bottom:36px} 
+</style>
+<header><div><b>H. A. Benzater</b><a href="index.html">← Portfolio</a></div></header>
+<main><h1>Edit portfolio</h1><p>Prepare a draft here. Only a GitHub contributor with write access can publish it.</p>
+<section><label>Action<select id="action"><option value="counts">Edit a publication’s citation count</option><option value="papers">Add a publication</option><option value="projects">Add a project</option><option value="activities">Add an academic activity</option></select></label>
+<form id="editor">
+<div id="lookup"><label>Find a publication<input id="search" type="search" placeholder="Search by title, author or DOI"></label>
+<label>Publication<select id="paper"></select></label><p id="info"></p></div>
+<div id="newItem" hidden><label>Title<input id="title" maxlength="500"></label>
+<label id="details">Description<textarea id="description" rows="4"></textarea></label>
+<div id="metadata"><label>Authors<input id="authors"></label><label>Journal or conference<input id="venue"></label>
+<div class="row"><label>Year<input type="number" id="year" min="1900" max="2100"></label><label>Type<select id="type"><option>Journal</option><option>International conference</option><option>National conference</option><option>Preprint</option><option>Book chapter</option><option>Other</option></select></label></div>
+<label>DOI (optional)<input id="doi" placeholder="10.…"></label></div></div>
+<div id="metrics"><div class="row"><label>Scholar citations<input id="count" type="number" min="0" max="999999999" placeholder="Automatic"></label><label>Checked on<input type="date" id="date"></label></div>
+<p>A number pins the count until you clear it. Leave it blank for automatic updates when matched. Crossref and Scholar profile totals stay independent.</p></div>
+<div class="row"><button class="primary" id="save">Apply to draft</button><button type="button" id="clear">Use automatic count</button></div>
+<div role="status" id="notice"></div></form></section>
+<section><div class="row"><h2>Review draft</h2><button id="undo" disabled>Undo last change</button></div><ul id="log"></ul>
+<p id="instructions">Changes stay in this tab until you save them. Download the file, then upload it to the linked GitHub folder and commit to main. Keep the filename <b>changes.js</b>. Reload the editor after deployment before starting another draft.</p>
+<div class="row"><button id="download" class="primary" disabled>Download changes.js</button><a class="link" id="upload" href="https://github.com/LhadjBENZATER/LhadjBENZATER.github.io/upload/main/dist" target="_blank" rel="noopener">Open GitHub upload ↗</a></div></section>
+<footer>Only enter public research information. Never enter passwords or API keys.</footer></main>
+<script src="profile.js"></script><script src="publications.js"></script><script src="changes.js"></script>
+<script src="merge.js"></script><script src="editor.js"></script></html>
