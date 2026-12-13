@@ -37,6 +37,12 @@ jobs:
             test -s "dist/$file"
             cp "dist/$file" _site/
           done
+          # Request a fresh URL whenever an asset changes.
+          for asset in style.css app.js profile.js publications.js; do
+            digest=$(sha256sum "_site/$asset" | cut -c1-16)
+            sed -i "s|$asset|$asset?v=$digest|g" _site/index.html
+            grep -Fq "$asset?v=$digest" _site/index.html
+          done
           for file in _site/*.js; do node --check "$file"; done
       - name: Save verified snapshots
         if: github.event_name != 'push' && github.ref == 'refs/heads/main'
@@ -48,7 +54,7 @@ jobs:
             git commit -m 'Update dated publication and citation records'
             git push
           fi
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
           path: _site
@@ -64,6 +70,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - id: deployment
         uses: actions/deploy-pages@v5
