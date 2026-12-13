@@ -1,3 +1,4 @@
+from unittest import mock
 import json
 import unittest
 from copy import deepcopy
@@ -22,7 +23,8 @@ class Test(unittest.TestCase):
         self.assertEqual(len(ids),len(set(ids)))
         self.assertGreater(stats['citations'],0)
 
-    def test_failure_preserves_data(self):
+    @mock.patch('builtins.print')
+    def test_failure_preserves_data(self, output):
         before=deepcopy(self.papers)
         def fail(address):
             raise TimeoutError()
