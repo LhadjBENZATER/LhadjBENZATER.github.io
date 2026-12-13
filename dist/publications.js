@@ -8,7 +8,9 @@ const papers = [
     "doi": "10.5815/ijitcs.2016.10.06",
     "citations": null,
     "source": "",
-    "checked": ""
+    "checked": "",
+    "crossref": 0,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "Enhanced Cooperative Compressive Spectrum Sensing in Cognitive Radio Networks",
@@ -19,8 +21,10 @@ const papers = [
     "doi": "10.1002/ett.70000",
     "citations": 18,
     "source": "Google Scholar",
-    "checked": "2026-12-12",
-    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ&hl=en"
+    "checked": "2026-12-13",
+    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ",
+    "crossref": 15,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "New Scheme of Cooperative Compressed Spectrum Sensing",
@@ -31,8 +35,10 @@ const papers = [
     "doi": "10.1088/1402-4896/ad87bf",
     "citations": 14,
     "source": "Google Scholar",
-    "checked": "2026-12-12",
-    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ&hl=en"
+    "checked": "2026-12-13",
+    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ",
+    "crossref": 12,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "Improved Signal Quality in Compressed Spectrum Sensing: A Novel LNA Design Approach for SDR Boards",
@@ -43,8 +49,10 @@ const papers = [
     "doi": "10.1007/s00034-025-03316-1",
     "citations": 6,
     "source": "Google Scholar",
-    "checked": "2026-12-12",
-    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ&hl=en"
+    "checked": "2026-12-13",
+    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ",
+    "crossref": 5,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "Design of a Reconfigurable Trapezoidal Log-Periodic Photoconductive Antenna Enabled by Laser-Driven Dynamic Impedance Matching for Wideband Terahertz Emission",
@@ -55,8 +63,10 @@ const papers = [
     "doi": "10.1088/1402-4896/ae0bc0",
     "citations": 2,
     "source": "Google Scholar",
-    "checked": "2026-12-12",
-    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ&hl=en"
+    "checked": "2026-12-13",
+    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ",
+    "crossref": 2,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "Blind Weighted Fusion and Overlapping Subband Methods for Cooperative Sparse Recovery in Compressed Sensing",
@@ -67,8 +77,10 @@ const papers = [
     "doi": "10.1088/1402-4896/ae19aa",
     "citations": 8,
     "source": "Google Scholar",
-    "checked": "2026-12-12",
-    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ&hl=en"
+    "checked": "2026-12-13",
+    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ",
+    "crossref": 6,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "Compressive Spectrum Sensing in Cognitive Radio Networks: Recovery and Detection",
@@ -79,8 +91,10 @@ const papers = [
     "doi": "10.1007/978-3-031-60632-8_28",
     "citations": 8,
     "source": "Google Scholar",
-    "checked": "2026-12-12",
-    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ&hl=en"
+    "checked": "2026-12-13",
+    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ",
+    "crossref": 5,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "Improving Compressed Spectrum Sensing in Cognitive Radio Networks Through Cooperation",
@@ -102,8 +116,10 @@ const papers = [
     "doi": "10.1109/IC2EM63689.2025.11100394",
     "citations": 7,
     "source": "Google Scholar",
-    "checked": "2026-12-12",
-    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ&hl=en"
+    "checked": "2026-12-13",
+    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ",
+    "crossref": 6,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "Improving Log-t CFAR Detector Performance in Weibull Clutter Under Severe Interference Conditions",
@@ -114,8 +130,10 @@ const papers = [
     "doi": "10.1109/IC2EM63689.2025.11100941",
     "citations": 2,
     "source": "Google Scholar",
-    "checked": "2026-12-12",
-    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ&hl=en"
+    "checked": "2026-12-13",
+    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ",
+    "crossref": 2,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "Multivector Reduced-Set Matching Pursuit (MRMP): A Low-Complexity Approach for Joint Sparse Recovery with Virtual Data Synthesis",
@@ -126,8 +144,10 @@ const papers = [
     "doi": "10.23919/eusipco63237.2025.11226247",
     "citations": 4,
     "source": "Google Scholar",
-    "checked": "2026-12-12",
-    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ&hl=en"
+    "checked": "2026-12-13",
+    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ",
+    "crossref": 2,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "Kullback–Leibler Divergence-Driven Cooperative Asynchronous Compressive Spectrum Sensing for Cognitive Radio Networks",
@@ -138,8 +158,10 @@ const papers = [
     "doi": "10.1109/ICAECCS68240.2025.11384779",
     "citations": 2,
     "source": "Google Scholar",
-    "checked": "2026-12-12",
-    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ&hl=en"
+    "checked": "2026-12-13",
+    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ",
+    "crossref": 1,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "Low-Latency FPGA Architecture for Deep Learning-Based License Plate Recognition",
@@ -150,8 +172,10 @@ const papers = [
     "doi": "10.1109/ICAECCS68240.2025.11384737",
     "citations": 1,
     "source": "Google Scholar",
-    "checked": "2026-12-12",
-    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ&hl=en"
+    "checked": "2026-12-13",
+    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ",
+    "crossref": 1,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "FPGA Implementation of Radio and Video Composite Data Transmission for Signal Detection Applications Using Petalinux in HW/SW Co-Design",
@@ -162,8 +186,10 @@ const papers = [
     "doi": "10.1109/ICAECCS68240.2025.11384739",
     "citations": 1,
     "source": "Google Scholar",
-    "checked": "2026-12-12",
-    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ&hl=en"
+    "checked": "2026-12-13",
+    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ",
+    "crossref": 1,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "Distributed Compressive Spectrum Sensing Implementation in Cognitive Radio Networks",
@@ -207,8 +233,10 @@ const papers = [
     "doi": "10.1109/ICSMACS68968.2026.11628090",
     "citations": 1,
     "source": "Google Scholar",
-    "checked": "2026-12-12",
-    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ&hl=en"
+    "checked": "2026-12-13",
+    "url": "https://scholar.google.com/citations?user=EIegGugAAAAJ",
+    "crossref": 1,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "Chaos-based Secure and Parametric Datasets-Aware Multi-Layer Perceptron Acceleration on FPGA",
@@ -219,7 +247,9 @@ const papers = [
     "doi": "10.1109/ICSMACS68968.2026.11628492",
     "citations": null,
     "source": "",
-    "checked": ""
+    "checked": "",
+    "crossref": 0,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "Clutter-Map CFAR for Non-Homogeneous Radar Environments: Analysis and FPGA Implementation",
@@ -230,7 +260,9 @@ const papers = [
     "doi": "10.1109/ICECET65726.2026.11633053",
     "citations": null,
     "source": "",
-    "checked": ""
+    "checked": "",
+    "crossref": 0,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "Wideband Full-Wave Design and Optimization of a 4-Element Photoconductive Antenna Array for THz Beam Steering Applications",
@@ -241,7 +273,9 @@ const papers = [
     "doi": "10.1109/ICTON71309.2026.11704973",
     "citations": null,
     "source": "",
-    "checked": ""
+    "checked": "",
+    "crossref": 0,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "Toward Unified Design of Photoconductive Antennas: A Hybrid Analytical-Full-Wave and Bidirectional Optimization Approach",
@@ -252,7 +286,9 @@ const papers = [
     "doi": "10.1109/ICTON71309.2026.11705210",
     "citations": null,
     "source": "",
-    "checked": ""
+    "checked": "",
+    "crossref": 0,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "Selective Hybrid Spatial–Temporal CFAR Detection Using Adaptive Fusion of Log-t and Clutter Map CFAR Processing",
@@ -263,7 +299,9 @@ const papers = [
     "doi": "10.1109/cistem68888.2026.11807664",
     "citations": null,
     "source": "",
-    "checked": ""
+    "checked": "",
+    "crossref": 0,
+    "crossrefDate": "2026-12-13"
   },
   {
     "title": "Real-Time Random Demodulator Front-End for Sub-Nyquist Spectrum Sensing on Low-Cost SDRs",
@@ -432,4 +470,4 @@ const papers = [
   }
 ]
 
-const scholarStats = {"citations": 75, "h_index": 6, "i10_index": 2, "date": "2026-12-13", "via": "supplied snapshot"}
+const scholarStats = {"citations": 75, "h_index": 6, "i10_index": 2, "date": "2026-12-13", "via": "SerpApi"}
