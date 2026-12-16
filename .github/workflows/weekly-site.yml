@@ -37,6 +37,7 @@ jobs:
             test -s "dist/$file"
             cp "dist/$file" _site/
           done
+          python build_publications.py
           # Request a fresh URL whenever an asset changes.
           for asset in style.css app.js profile.js publications.js editor.js changes.js merge.js; do
             digest=$(sha256sum "_site/$asset" | cut -c1-16)
