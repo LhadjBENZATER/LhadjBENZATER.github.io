@@ -175,3 +175,8 @@ change('app.js','function show(){',"""for(const item of papers){
   if(key==='p08')item.type='Record under review'
 }
 function show(){""")
+
+with (folder/'papers.css').open('a') as style:
+    style.write('article a{display:block;padding:6px 0}article a+br{display:none}article a:hover{color:#084744}')
+with (out/'style.css').open('a') as style:
+    style.write('#results h3 a{display:block}#results h3 a:hover{color:#006962!important}')
