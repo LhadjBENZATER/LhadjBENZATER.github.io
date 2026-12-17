@@ -184,3 +184,6 @@ with (out/'style.css').open('a') as style:
 css_hash = hashlib.sha256((folder/'papers.css').read_bytes()).hexdigest()[:16]
 for record in folder.glob('*.html'):
     change('papers/'+record.name, 'href="papers.css"', f'href="papers.css?v={css_hash}"')
+
+# Keep the Search Console verification file at the site root.
+shutil.copyfile(src / 'google3330ac2c2726f102.html', out / 'google3330ac2c2726f102.html')
