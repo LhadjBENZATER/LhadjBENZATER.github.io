@@ -267,6 +267,7 @@ person={'@type':'Person','@id':profile_id,'name':'Hadj Abdelkader Benzater','url
 profiles = [
     ('Google Scholar', person['sameAs'][0]),
     ('ORCID', person['sameAs'][1]),
+    ('Scopus', 'https://www.scopus.com/authid/detail.uri?authorId=59378066900'),
     ('ResearchGate', 'https://www.researchgate.net/profile/Hadj-Benzater'),
     ('Web of Science', 'https://www.webofscience.com/wos/author/record/KBB-2975-2024'),
     ('LinkedIn', 'https://www.linkedin.com/in/hadj-abdelkader-benzater-070869179/'),
