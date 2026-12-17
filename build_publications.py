@@ -271,3 +271,6 @@ if(journals?.length){
 with (out/'style.css').open('a') as style:
     style.write('#service .journal-list{grid-column:1/-1;columns:17rem 2;column-gap:2rem;padding-left:1.2rem;line-height:1.5;margin:1rem 0}#service .journal-list li{break-inside:avoid;margin:0 0 .55rem}#service .journal-list li::marker{color:#006962}')
 
+
+# Publish the Bing ownership file with each GitHub Pages build.
+(out / 'BingSiteAuth.xml').write_bytes(b'<?xml version="1.0"?>\n<users>\n\t<user>A783AD80D61F988791AC9FC23AAF0127</user>\n</users>')
