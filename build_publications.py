@@ -219,7 +219,7 @@ def change(file,a,b):
  assert a in s,a
  path.write_text(s.replace(a,b,1))
 change('edit.html','<main>','<main><p><a class="link" href="papers/files.html">Add manuscripts, MATLAB code, data or graphics</a></p>')
-change('index.html','<h2>Publications</h2>','<h2>Publications</h2><p><a style="color:#006962" href="papers/">Browse all papers and resources</a> &nbsp; · &nbsp; <a style="color:#006962" download href="papers/all.bib">Download BibTeX collection</a></p>')
+change('index.html','<h2>Publications</h2>','<h2>Publications</h2><p><a style="color:#006962" href="papers/">Browse all papers and resources</a> &nbsp; · &nbsp; <a style="color:#006962" download href="papers/all.bib">Download BibTeX collection</a></p><p><small>Excluded from publication totals · <a href="papers/p08.html">ITC 2024 submission awaiting verification</a></small></p>')
 change('app.js',"el('h3',row,p.title);",'''const heading=el('h3',row),id=paperLinks.get(p.title)
 if(id){let link=el('a',heading,p.title);link.href='papers/'+id+'.html';link.style.cssText='color:inherit;text-decoration:none'
 if(id==='p08')row.querySelector('small').textContent='Record under review'
@@ -234,6 +234,9 @@ change('app.js','function show(){',"""for(const item of papers){
   if(key==='p11')item.doi='10.23919/EUSIPCO63237.2025.11226247'
   if(key==='p17')Object.assign(item,"""+json.dumps(iceeat)+""")
   if(key==='p08')item.type='Record under review'
+}
+for(let i=papers.length-1;i>=0;i--){
+  if(paperLinks.get(papers[i].title)==='p08')papers.splice(i,1)
 }
 function show(){""")
 
@@ -259,6 +262,27 @@ headmeta(folder/'index.html',root+'papers/','<meta name="description" content="B
 person={'@type':'Person','@id':profile_id,'name':'Hadj Abdelkader Benzater','url':root,
         'affiliation':{'@type':'Organization','name':'École Militaire Polytechnique'},
         'sameAs':['https://scholar.google.com/citations?user=EIegGugAAAAJ','https://orcid.org/0009-0006-2533-0315']}
+
+# Display public research profiles and distinguish unconfirmed submissions.
+profiles = [
+    ('Google Scholar', person['sameAs'][0]),
+    ('ORCID', person['sameAs'][1]),
+    ('ResearchGate', 'https://www.researchgate.net/profile/Hadj-Benzater'),
+    ('Web of Science', 'https://www.webofscience.com/wos/author/record/KBB-2975-2024'),
+    ('LinkedIn', 'https://www.linkedin.com/in/hadj-abdelkader-benzater-070869179/'),
+    ('GitHub', 'https://github.com/LhadjBENZATER'),
+]
+person.update(jobTitle='Lecturer & Research Team Leader', honorificSuffix='PhD',
+              sameAs=[url for label,url in profiles])
+profile_links = ''.join(f'<a href="{e(url)}">{e(label)}</a>' for label,url in profiles)
+homepage = out / 'index.html'
+markup = homepage.read_text()
+change('app.js', "$('role').textContent=profile.role", "$('role').textContent=/PhD/i.test(profile.role)?profile.role:'PhD · '+profile.role")
+directory = '<section class="wrap academic-links" aria-label="Academic profiles">' + profile_links + '</section>'
+homepage.write_text(markup.replace('<footer>', directory+'<footer>',1))
+with (out/'style.css').open('a') as style:
+    style.write('.academic-links{display:flex;flex-wrap:wrap;gap:12px 24px;padding-block:24px}.academic-links a{color:#006962;font-weight:600;text-decoration:underline;text-underline-offset:4px}')
+
 headmeta(out/'index.html',root,structured({'@type':'ProfilePage','url':root,'mainEntity':person}))
 
 # Optional journal lists in the academic activities section.
