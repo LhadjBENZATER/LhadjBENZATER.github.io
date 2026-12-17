@@ -64,7 +64,7 @@ external={1:('Open article at MECS','https://www.mecs-press.org/ijitcs/ijitcs-v8
 css="""*{box-sizing:border-box}body{margin:0;color:#122e46;background:#f7faf9;font:17px/1.55 system-ui,sans-serif}main,nav{width:min(92%,860px);margin:auto}header{background:#0c2942}nav{padding:20px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}nav a{color:white;text-decoration:none}h1,h2{font-family:Georgia,serif;line-height:1.13;font-weight:normal}h1{font-size:clamp(29px,4.4vw,46px);margin:14px 0}h2{font-size:26px}main{margin:44px auto 90px}a{color:#006861;text-underline-offset:4px;overflow-wrap:anywhere}small{font-size:14px;color:#006861;font-weight:650}p{color:#425b70}article{border-top:1px solid #cadbd8;padding:19px 0}article a{font-size:19px;font-weight:600;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;font-size:14px;overflow-wrap:anywhere;background:#e9f2f1;padding:20px}figure{margin:32px 0;padding:25px 5%;background:#0c2942;color:white;border-radius:12px}figcaption{color:#80e5d3;font-size:14px;letter-spacing:1px}.flow,.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.flow{justify-content:space-between;font-size:19px;margin:18px 0 5px;text-align:center}.flow span{flex:1}.flow b{color:#80e5d3}.actions a,button{background:#006861;color:white;border-radius:6px;text-decoration:none;font:600 16px system-ui;border:none;padding:12px 17px;cursor:pointer}.actions{margin:22px 0}input,select{max-width:100%;font:inherit;padding:10px;margin:6px 0}input{width:100%}button:disabled{opacity:.4}label{display:block;margin:16px 0}footer{margin-top:40px;border-top:1px solid #c9dad9;padding-top:16px}@media(max-width:680px){.flow{flex-direction:column;gap:4px}.flow b{transform:rotate(90deg)}main{margin-top:24px}}"""
 (folder/'papers.css').write_text(css)
 def page(title,inner,meta=''):
- return f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)} | H. A. Benzater</title>{meta}<link rel="stylesheet" href="papers.css"><header><nav><a href="../index.html">H. A. Benzater</a><a href="index.html">Publication archive</a></nav></header><main>{inner}<footer><a href="../index.html#publications">Back to portfolio</a></footer></main></html>'''
+ return f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)} | H. A. Benzater</title>{meta}<link rel="stylesheet" href="papers.css"><header><nav><a href="../index.html">H. A. Benzater</a><a href="./">Publication archive</a></nav></header><main>{inner}<footer><a href="../index.html#publications">Back to portfolio</a></footer></main></html>'''
 def read(name):
  return json.JSONDecoder().raw_decode((src/name).read_text().split('=',1)[1].lstrip())[0]
 records=read('publications.js')
@@ -93,11 +93,28 @@ def bib(p,key,i):
 links={};entries=[];allbib=[];options=[];urls=[]
 iceeat = {"doi":"10.1109/ICEEAT69776.2026.11827094","venue":"2026 2nd International Conference on Electrical Engineering and Advanced Technology (ICEEAT), Batna, Algeria, pp. 1–6","authors":"H. Zeraoula, D. Benyahia, M. Lazoul, C. Slimani, H. A. Benzater, and S. Hanfoug","year":2026,"type":"International conference"}
 summaries[17] = "We compared antennas with 4, 12, 20 and 30 interdigitated electrodes by combining a circuit model of the gap capacitance with full-wave simulations. The best electrode count depends on the operating frequency. Adding more electrodes does not always increase terahertz output."
+# Preserve the authors' supplied abstracts. A per-paper text file takes precedence.
+author_abstracts = {
+  "20": "Clutter-map constant false alarm rate (CM-CFAR) detectors provide an effective temporal alternative to conventional spatial CFAR schemes by exploiting scan-to-scan clutter estimation. However, their performance degrades in non-homogeneous environments, especially in the presence of interference, masking, and slowly moving targets. This paper reviews and compares several CM-CFAR derivatives, including classical CM-CFAR, CA-CM, OS-CM, CM/L-CFAR, CM/ODV-CFAR, ALC-CM-CFAR, and knowledge-based variants. A knowledge-based adaptive linear-combination CM-CFAR detector is analyzed to show how environmental information can improve reference-cell selection and reduce false alarms. MATLAB simulations are used to compare detection probability and effective false alarms under homogeneous and non-homogeneous scenarios. The results show that the knowledge-based ALC-CM-CFAR approach provides the best robustness against interference and self-masking. In addition, a classical CM-CFAR detector is implemented on a Xilinx ML605 FPGA board to assess real-time feasibility and hardware resource consumption.",
+  "9": "This paper presents a comprehensive study on the design and validation of Low-Noise Amplifiers (LNAs) optimized for Software-Defined Radio (SDR)-based Cognitive Radio Networks (CRNs). Aimed at enhancing the Signal-to-Noise Ratio (SNR) and improving compressed sensing efficiency, we developed a MATLAB-based graphical user interface to facilitate LNA design. The GUI integrates analytical methods to calculate critical parameters, including available gain, reflection coefficients, and matching networks, ensuring accuracy through comparison with simulations in Advanced Design System software. The proposed method delivers a peak gain of 17.16 dB, representing an improvement of 3.71 dB, while maintaining a noise figure of 0.35 dB, which is only 0.13 dB higher than the minimum achievable value, demonstrating an optimized trade-off between gain and noise performance. Real-case LNA parameters were used to validate the design, with ADS simulations confirming a negligible deviation of 0.02 dB in gain. These results highlight the effectiveness of the proposed approach in improving the SNR (by 7 dB) and detection efficiency for SDR-based systems.",
+  "12": "This work introduces a selective cooperation strategy for compressed spectrum sensing in cognitive radio networks, where the Kullback–Leibler (KL) divergence serves as a channel quality metric. The recovered spectra of multiple secondary users are compared against a cooperative reference spectrum, and users are dynamically ranked according to their KL divergence. Since KL divergence acts as a surrogate for effective signal-to-noise ratio (SNR), users with large divergence values—indicative of poor channel quality—are excluded from cooperation. This selective participation mitigates the impact of noisy contributors (which arise from the erroneous bin positions) and strengthens detection reliability. Simulation and software-defined radio (SDR) experiments confirm that the proposed approach yields substantial gains in sparse signal recovery for small-scale networks, particularly under adverse noise and interference conditions.",
+  "4": "This work presents a novel low-noise amplifier (LNA) design methodology that addresses the trade-off between gain and noise figure, aiming to improve signal quality in compressed spectrum sensing (CSS) applications. Using the Agilent ATF-34143 transistor, we developed a mathematical framework to optimize source and load reflection coefficients based on constant noise and gain circles. The design achieves a reduction in global noise figure from 8dB to 0.76dB when cascaded with a USRP B210 SDR, and a global gain of 57.14dB. Experimental validation demonstrates a 5× sensitivity improvement over a standalone SDR setup. This approach supports enhanced spectrum recovery in low-SNR scenarios and is directly applicable to software-defined radio platforms used in communication laboratories.",
+  "3": "This study addresses key challenges in sparse signal recovery and compressed spectrum sensing (CSS), focusing on low signal-to-noise ratios (SNR), and the computational complexity of cooperative systems. Motivated by the need for faster and more accurate recovery techniques, we first investigate and generalize the Reduced-set Matching Pursuit (RMP) algorithm, which overcomes the speed and accuracy limitations of conventional greedy algorithms. Secondly, we propose a novel spatial averaging technique that enhances detection performance by exploiting data from multiple users to counteract low SNR. Lastly, we integrate cooperation into CSS, further improving the detection capabilities during the recovery process. Compared to existing techniques like Joint Sparse Recovery (JSR) and CoSaMP, which face computational and accuracy constraints in real-time applications, the RMP algorithm, combined with the Virtual method (data transformation) and AND fusion rule, delivers superior performance than JSR methods. Moreover, spatial averaging significantly boosts cooperative detection probability Qd, with SNR increasing linearly by a factor of L −1 per channel. Results are validated through SDR implementation. These findings demonstrate the potential of RMP and cooperation to overcome current limitations in CSS, advancing the state-of-the-art in spectrum sensing for collaborative networks.",
+  "18": "The Random Demodulator (RD) is a widely adopted Analog-to-Information Conversion (AIC) architecture for sub-Nyquist acquisition of wideband sparse signals, relying on pseudo-random modulation followed by low-rate sampling. By alleviating ADC speed requirements through analog preprocessing, RD offers a practical alternative to direct high-rate digitization. This paper reviews recent advances in RD-based compressed acquisition, including constrained-switching, polyphase, and multichannel architectures, as well as calibration methods addressing analog non-idealities. Emphasis is placed on sensing matrix design, coherence behavior, and hardware-induced constraints. Simulation results highlight the trade-offs between ideal random sampling and realizable compressed sensing front-ends.",
+  "2": "The demand for bandwidth in cognitive radio networks (CRNs) is growing as applications become increasingly data-intensive. Techniques such as compressed spectrum sensing (CSS) and cooperative spectrum sensing (C-SS) are employed to address this challenge. C-SS enhances overall detection accuracy and reliability by enabling multiple nodes to share and combine their local sensing data. In contrast, CSS effectively reduces the information required for spectrum usage decision making, thereby improving bandwidth utilization. Integrating these two methods allows CRNs to utilize the spectrum reliably and efficiently, leading to increased spectral efficiency. To further improve reconstruction performance, we leverage the sparsity concept to transcend hardware constraints and merge restrictions from both real and synthesized channels. This approach involves the virtual synthesis of channels, which linearly enhances the Signal-to-Noise Ratio (SNR) within the network’s size range. Simulation results demonstrate that our proposed method offers significant advantages over single-node recovery, as validated by simulations and Software Defined Radio (SDR) Implementation. The integration of spectral estimations from various local CR detectors enhances spatial diversity gain and sensing quality, particularly in fading channels. Compared to traditional approaches, our method achieves better performance, evidenced by an increase in Pd (from 93.97% to 96.52%) with almost the same Pfa.",
+  "11": "This paper explores joint sparse recovery in the context of cooperative compressed spectrum sensing. We introduce the Multi-Vector Reduced-Set Matching Pursuit (MRMP) algorithm, an enhanced version of the Reduced-Set Matching Pursuit (RMP) method, designed to efficiently process multivector models without redundant computations. Unlike conventional approaches that handle each vector separately, MRMP jointly exploits the underlying sparsity structure, leading to improved performance. We benchmark MRMP against Simultaneous Orthogonal Matching Pursuit (SOMP) and further enhance recovery accuracy by incorporating a virtual data synthesis technique that boosts the signal-to-noise ratio (SNR) before reconstruction. Simulation and real-world SDR implementation results demonstrate that MRMP significantly reduces computational complexity while maintaining high recovery accuracy. Overall, the proposed method improves processing speed by approximately 2.5 times compared to SOMP and by a factor of 23 compared to cooperative RMP recovery using raw compressed measurements.",
+  "17": "Photoconductive antennas (PCAs) represent a key advanced technology enabling terahertz (THz) generation for sensing, imaging, and spectroscopy systems. Interdigitated PCAs (IPCAs) are widely used to enhance THz radiation, yet conventional optimization often assumes increased digit count improves performance, neglecting capacitive and frequency-dependent effects. This work introduces a comprehensive frequency-dependent optimization methodology that integrates an enhanced equivalent circuit model (ECM), explicitly including the intrinsic capacitive effect of the interdigitated gap, with full-wave electromagnetic impedance extraction. Using different IPCA configurations (4, 12, 20, and 30 digits), we demonstrate that optimal performance is not strictly proportional to digit count but is strongly frequency dependent. Comparison with conventional models reveals severe inaccuracies when capacitive and reactive effects are neglected, leading to relative overestimation exceeding 120% in THz mean power and 250% in optical-to-THz conversion efficiency for high-digit configurations. The proposed approach provides a more physically accurate and practically relevant framework for the design and optimization of high-performance IPCAs for next-generation THz systems."
+}
+def structured(data):
+ return '<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org',**data},ensure_ascii=False).replace('<',r'\u003c')+'</script>'
+profile_id=root+'#researcher'
 for p in records:
  identity=p['doi'].lower() or p['title']
  if identity == iceeat["doi"].lower(): identity = mapping[16]
+ if identity == '10.23919/eusipco63237.2025.11226247': identity=mapping[10]
  i=mapping.index(identity)+1 if identity in mapping else 0
  if i==17:p.update(iceeat)
+ if i==11:p['doi']='10.23919/EUSIPCO63237.2025.11226247'
  key=f'p{i:02}' if i else 'pub-'+hashlib.sha256(identity.encode()).hexdigest()[:12]
  title=p['title']; name=e(title)
  links[title]=key
@@ -132,11 +149,38 @@ for p in records:
   if suffix=='aam.pdf':fields.append(('pdf_url',root+'papers/'+filename))
   if suffix=='graphic.png':visual=f'<img style="width:100%" src="{filename}" alt="Graphical abstract for {name}">'
   actions.append(f'<a download href="{filename}">{label}</a>')
- meta=f'<link rel="canonical" href="{url}">'+''.join(f'<meta name="citation_{k}" content="{e(v)}">' for k,v in fields)
  abstract=src/(key+'-abstract.txt')
- summary=e(summaries.get(i,''))
+ text=author_abstracts.get(str(i),'')
  if abstract.is_file() and not abstract.is_symlink() and abstract.read_text().strip():
-  summary='<h2>Abstract</h2>'+e(abstract.read_text().strip())
+  text=abstract.read_text().strip()
+ summary='<h2>Abstract</h2><p>'+e(text)+'</p>' if text else e(summaries.get(i,''))
+ detail=dict(fields)
+ venue=detail.get('journal_title') or detail.get('conference_title')
+ data={'@type':'ScholarlyArticle' if p['type']!='Conference poster' else 'CreativeWork',
+       '@id':url+'#paper','url':url,'name':title,'headline':title,
+       'datePublished':str(p['year']),'author':[]}
+ for person in authorlist(p):
+  author={'@type':'Person','name':person}
+  if 'benzater' in person.lower():author['@id']=profile_id
+  data['author'].append(author)
+ if venue:data['isPartOf']={'@type':'Periodical' if p['type']=='Journal' else 'CreativeWork','name':venue}
+ if text:data['abstract']=text
+ if p['doi']:data['sameAs']='https://doi.org/'+p['doi']
+ if 'pdf_url' in detail:data['encoding']={'@type':'MediaObject','contentUrl':detail['pdf_url'],'encodingFormat':'application/pdf'}
+ for field,value in re.findall(r'^  (volume|number|pages) = [{]([^}]+)[}]',cite,re.M):
+  if field=='pages':
+   pg=value.split('--')
+   if pg[0].isdigit():
+    fields.append(('firstpage',pg[0]))
+    data['pageStart']=pg[0]
+    if len(pg)>1:
+     fields.append(('lastpage',pg[-1]))
+     data['pageEnd']=pg[-1]
+  else:fields.append(('issue' if field=='number' else 'volume',value))
+ desc=(text or summaries.get(i) or p['authors']+' — '+p['venue'])
+ if len(desc)>176:desc=desc[:173].rsplit(' ',1)[0]+'…'
+ meta=f'<link rel="canonical" href="{url}"><meta name="description" content="{e(desc)}">'
+ meta+=''.join(f'<meta name="citation_{k}" content="{e(v)}">' for k,v in fields)+structured(data)
  if not visual and i:
   visual='<figure><figcaption>RESEARCH OVERVIEW</figcaption><div class="flow">'+'<b aria-hidden="true">→</b>'.join('<span>'+e(x)+'</span>' for x in ideas[i-1].split('|'))+'</div></figure>'
  if i==11 and 'Graphical abstract' not in badges:
@@ -149,7 +193,17 @@ for p in records:
  entries.append((-p['year'],f'<article><small>{label} {" · ".join(badges)}</small><br><a href="{key}.html">{name}</a><br>{e(p["authors"])}<br>{e(p["venue"])}</article>'))
 (folder/'all.bib').write_text('\n'.join(allbib))
 (folder/'index.html').write_text(page('Publication archive','<h1>Publication archive</h1><p>Explore individual papers, research summaries and available files.</p><div class="actions"><a download href="all.bib">Download all BibTeX</a></div><input type="search" aria-label="Filter papers" placeholder="Search by author, topic, venue or year" oninput="for(let a of document.querySelectorAll(\'article\'))a.hidden=!a.textContent.toLowerCase().includes(this.value.toLowerCase())"><p id="empty" hidden>No matching records</p>'+''.join(x for _,x in sorted(entries))+'<script>document.querySelector("input").addEventListener("input",()=>document.getElementById("empty").hidden=!!document.querySelector("article:not([hidden])"))</script>'))
-(out/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+x+'</loc></url>' for x in [root,root+'papers/']+urls)+'</urlset>')
+# List only canonical, public URLs. Keep the text version as an independent fallback.
+import xml.etree.ElementTree as ET
+public_urls=list(dict.fromkeys([root,root+'papers/']+urls))
+assert all(u.startswith(root) and 'p08.html' not in u for u in public_urls)
+urlset=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
+for addr in public_urls:
+ ET.SubElement(ET.SubElement(urlset,'url'),'loc').text=addr
+ET.indent(urlset)
+ET.ElementTree(urlset).write(out/'sitemap.xml',encoding='utf-8',xml_declaration=True)
+(out/'sitemap.txt').write_text('\n'.join(public_urls)+'\n')
+
 opts=e(json.dumps(options,ensure_ascii=False))
 (folder/'files.html').write_text(page('Add research files',f'''<h1>Add research files</h1><p>Only share material cleared for public release. The website and repository history are public. Use the final author manuscript with required notices where permitted. Keep publisher proofs and agreements private.</p><label>Publication<select id="work"></select></label><label>Material<select id="kind"></select></label><p id="info"></p><input aria-label="Choose local file" type="file" id="file"><label><input style="width:auto" type="checkbox" id="ok"> I have the rights to publish this file and have included required credits.</label><button id="save" disabled>Save named copy</button><p id="note" role="status"></p><p>Upload the named copy to <a href="{upload}" target="_blank" rel="noopener">GitHub / dist</a> and commit to main. The next successful build adds it to the paper. Save and upload each file separately. Replace an existing file using the same name. Use a PNG for custom graphics and a plain UTF-8 text file for your own abstract.</p><a href="../edit.html">Return to editor</a><div id="data" hidden data-records="{opts}"></div><script>
 const records=JSON.parse(document.getElementById('data').dataset.records),[work,kind,file,ok,save,info,note]=['work','kind','file','ok','save','info','note'].map(id=>document.getElementById(id))
@@ -165,7 +219,7 @@ def change(file,a,b):
  assert a in s,a
  path.write_text(s.replace(a,b,1))
 change('edit.html','<main>','<main><p><a class="link" href="papers/files.html">Add manuscripts, MATLAB code, data or graphics</a></p>')
-change('index.html','<h2>Publications</h2>','<h2>Publications</h2><p><a style="color:#006962" href="papers/index.html">Browse all papers and resources</a> &nbsp; · &nbsp; <a style="color:#006962" download href="papers/all.bib">Download BibTeX collection</a></p>')
+change('index.html','<h2>Publications</h2>','<h2>Publications</h2><p><a style="color:#006962" href="papers/">Browse all papers and resources</a> &nbsp; · &nbsp; <a style="color:#006962" download href="papers/all.bib">Download BibTeX collection</a></p>')
 change('app.js',"el('h3',row,p.title);",'''const heading=el('h3',row),id=paperLinks.get(p.title)
 if(id){let link=el('a',heading,p.title);link.href='papers/'+id+'.html';link.style.cssText='color:inherit;text-decoration:none'
 if(id==='p08')row.querySelector('small').textContent='Record under review'
@@ -177,6 +231,7 @@ change('app.js','function show(){','const paperLinks=new Map('+json.dumps(list(l
 change('app.js','function show(){',"""for(const item of papers){
   const key=paperLinks.get(item.title)
   if(key==='p07')Object.assign(item,{year:2024,venue:'IC-AIRES 2023 · LNNS 983, pp. 333–343, Springer, 2024'})
+  if(key==='p11')item.doi='10.23919/EUSIPCO63237.2025.11226247'
   if(key==='p17')Object.assign(item,"""+json.dumps(iceeat)+""")
   if(key==='p08')item.type='Record under review'
 }
@@ -193,7 +248,18 @@ for record in folder.glob('*.html'):
 
 # Keep the Search Console verification file at the site root.
 shutil.copyfile(src / 'google3330ac2c2726f102.html', out / 'google3330ac2c2726f102.html')
-shutil.copyfile(src / 'robots.txt', out / 'robots.txt')
+(out/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+root+'sitemap.xml\n')
+def headmeta(path,address,extra):
+ html=path.read_text()
+ html=re.sub(r'<link\b[^>]*rel=["\x27]canonical["\x27][^>]*>','',html,flags=re.I)
+ tag='<link rel="canonical" href="'+address+'">'+extra
+ html=html.replace('</title>','</title>'+tag,1)
+ path.write_text(html)
+headmeta(folder/'index.html',root+'papers/','<meta name="description" content="Browse publications by Hadj Abdelkader Benzater, including author manuscripts, citations and research resources.">')
+person={'@type':'Person','@id':profile_id,'name':'Hadj Abdelkader Benzater','url':root,
+        'affiliation':{'@type':'Organization','name':'École Militaire Polytechnique'},
+        'sameAs':['https://scholar.google.com/citations?user=EIegGugAAAAJ','https://orcid.org/0009-0006-2533-0315']}
+headmeta(out/'index.html',root,structured({'@type':'ProfilePage','url':root,'mainEntity':person}))
 
 # Optional journal lists in the academic activities section.
 change('app.js','for(let [name,body] of entries)', 'for(let [name,body,journals] of entries)')
@@ -204,3 +270,4 @@ if(journals?.length){
 }}""")
 with (out/'style.css').open('a') as style:
     style.write('#service .journal-list{grid-column:1/-1;columns:17rem 2;column-gap:2rem;padding-left:1.2rem;line-height:1.5;margin:1rem 0}#service .journal-list li{break-inside:avoid;margin:0 0 .55rem}#service .journal-list li::marker{color:#006962}')
+
