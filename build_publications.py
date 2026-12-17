@@ -83,6 +83,7 @@ def bib(p,key,i):
    a.update(volume=v,number=n,pages=pg)
  elif kind=='inproceedings':
   a['booktitle']=p['venue'].split(', pp.')[0]
+  if i==17:a.update(booktitle=p['venue'].split(',')[0],address='Batna, Algeria',publisher='IEEE')
   if i==7:a.update(booktitle='IoT-Enabled Energy Efficiency Assessment of Renewable Energy Systems and Micro-grids in Smart Cities',series='Lecture Notes in Networks and Systems',volume='983',publisher='Springer')
   m=re.search(r'pp\. (\d+)[–-](\d+)',p['venue'])
   if m:a['pages']='--'.join(m.groups())
@@ -90,9 +91,13 @@ def bib(p,key,i):
  if p['doi']:a['doi']=p['doi']
  return '@'+kind+'{Benzater'+key+',\n'+',\n'.join('  '+k+' = {'+('{'+safe(v)+'}' if k=='title' else safe(v))+'}' for k,v in a.items())+'\n}\n'
 links={};entries=[];allbib=[];options=[];urls=[]
+iceeat = {"doi":"10.1109/ICEEAT69776.2026.11827094","venue":"2026 2nd International Conference on Electrical Engineering and Advanced Technology (ICEEAT), Batna, Algeria, pp. 1–6","authors":"H. Zeraoula, D. Benyahia, M. Lazoul, C. Slimani, H. A. Benzater, and S. Hanfoug","year":2026,"type":"International conference"}
+summaries[17] = "We compared antennas with 4, 12, 20 and 30 interdigitated electrodes by combining a circuit model of the gap capacitance with full-wave simulations. The best electrode count depends on the operating frequency. Adding more electrodes does not always increase terahertz output."
 for p in records:
  identity=p['doi'].lower() or p['title']
+ if identity == iceeat["doi"].lower(): identity = mapping[16]
  i=mapping.index(identity)+1 if identity in mapping else 0
+ if i==17:p.update(iceeat)
  key=f'p{i:02}' if i else 'pub-'+hashlib.sha256(identity.encode()).hexdigest()[:12]
  title=p['title']; name=e(title)
  links[title]=key
@@ -172,6 +177,7 @@ change('app.js','function show(){','const paperLinks=new Map('+json.dumps(list(l
 change('app.js','function show(){',"""for(const item of papers){
   const key=paperLinks.get(item.title)
   if(key==='p07')Object.assign(item,{year:2024,venue:'IC-AIRES 2023 · LNNS 983, pp. 333–343, Springer, 2024'})
+  if(key==='p17')Object.assign(item,"""+json.dumps(iceeat)+""")
   if(key==='p08')item.type='Record under review'
 }
 function show(){""")
@@ -187,3 +193,14 @@ for record in folder.glob('*.html'):
 
 # Keep the Search Console verification file at the site root.
 shutil.copyfile(src / 'google3330ac2c2726f102.html', out / 'google3330ac2c2726f102.html')
+shutil.copyfile(src / 'robots.txt', out / 'robots.txt')
+
+# Optional journal lists in the academic activities section.
+change('app.js','for(let [name,body] of entries)', 'for(let [name,body,journals] of entries)')
+change('app.js',"el('p',row,body)}","""el('p',row,body)
+if(journals?.length){
+  const list=el('ul',row);list.className='journal-list'
+  for(const journal of journals) el('li',list,journal)
+}}""")
+with (out/'style.css').open('a') as style:
+    style.write('#service .journal-list{grid-column:1/-1;columns:17rem 2;column-gap:2rem;padding-left:1.2rem;line-height:1.5;margin:1rem 0}#service .journal-list li{break-inside:avoid;margin:0 0 .55rem}#service .journal-list li::marker{color:#006962}')
