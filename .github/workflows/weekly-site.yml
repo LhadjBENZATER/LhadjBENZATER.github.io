@@ -12,6 +12,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   check:
+    outputs:
+      pages: ${{ steps.pages.outputs.pages }}
+      key: ${{ steps.pages.outputs.key }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -45,6 +48,32 @@ jobs:
             grep -Fq "$asset?v=$digest" _site/index.html _site/edit.html
           done
           for file in _site/*.js; do node --check "$file"; done
+      - name: Validate public sitemap and fingerprint pages
+        id: pages
+        shell: python
+        run: |
+          import hashlib, json, os, re
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          site = Path('_site')
+          root = 'https://lhadjbenzater.github.io/'
+          key = '008e386d3aabd33e0540f929bc10229d'
+          (site / (key + '.txt')).write_text(key)
+          urls = [e.text for e in ET.parse(site / 'sitemap.xml').iterfind('.//{*}loc')]
+          assert urls and root in urls and len(urls) == len(set(urls))
+          assert set(urls) == set((site / 'sitemap.txt').read_text().splitlines())
+          assert root + 'sitemap.xml' in (site / 'robots.txt').read_text()
+          pages = {}
+          for url in urls:
+              path = url.removeprefix(root)
+              assert url.startswith(root) and re.fullmatch(r'(papers/([A-Za-z0-9_-]+[.]html)?)?', path), url
+              html = (site / (path + 'index.html' if url.endswith('/') else path)).read_bytes()
+              assert html and b'noindex' not in html.lower(), url
+              pages[path] = hashlib.sha256(html).hexdigest()
+          print(f'Validated {len(pages)} public URLs')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              print('pages=' + json.dumps(pages, separators=(',', ':')), file=out)
+              print('key=' + key, file=out)
       - name: Save verified snapshots
         if: github.event_name != 'push' && github.ref == 'refs/heads/main'
         run: |
@@ -74,3 +103,56 @@ jobs:
       - uses: actions/configure-pages@v6
       - id: deployment
         uses: actions/deploy-pages@v5
+  indexnow:
+    needs: [check, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/cache/restore@v5
+        with:
+          path: indexed.json
+          key: portfolio-pages-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: portfolio-pages-v1-
+      - name: Notify IndexNow after successful publication
+        shell: python
+        env:
+          PAGES: ${{ needs.check.outputs.pages }}
+          KEY: ${{ needs.check.outputs.key }}
+        run: |
+          import json, os, time, urllib.request as http
+          from pathlib import Path
+          host = 'lhadjbenzater.github.io'
+          root = 'https://' + host + '/'
+          key = os.environ['KEY']
+          location = root + key + '.txt'
+          state = Path('indexed.json')
+          pages = json.loads(os.environ['PAGES'])
+          # The existing archive was already submitted in Bing Webmaster Tools.
+          old = json.loads(state.read_text()) if state.exists() else {}
+          changed = sorted(p for p in old.keys() | pages.keys() if old.get(p) != pages.get(p))
+          if not old:
+              changed = ['', 'papers/']
+          for delay in (0, 10, 25, 45, 60):
+              time.sleep(delay)
+              try:
+                  with http.urlopen(location, timeout=12) as response:
+                      if response.read().decode().strip() == key:
+                          break
+              except OSError as error:
+                  print(error)
+          else:
+              raise RuntimeError('IndexNow verification file is not live yet. Re-run this job.')
+          if changed:
+              payload = dict(host=host, key=key, keyLocation=location, urlList=[root+p for p in changed])
+              request = http.Request('https://api.indexnow.org/indexnow', json.dumps(payload).encode(),
+                                     {'Content-Type': 'application/json; charset=utf-8'})
+              with http.urlopen(request, timeout=30) as response:
+                  print(f'IndexNow HTTP {response.status} for {len(changed)} URLs')
+                  assert response.status in (200, 202)
+          else:
+              print('No public page changes')
+          state.write_text(json.dumps(pages))
+      - uses: actions/cache/save@v5
+        with:
+          path: indexed.json
+          key: portfolio-pages-v1-${{ github.run_id }}-${{ github.run_attempt }}
