@@ -16,7 +16,8 @@ const profile={
  ["Weak paths in RIS channels","I study how to identify weak reflected paths when a stronger path dominates the measurements. The method screens candidate angles and delays before refining estimates between grid points."],
  ["Bistatic sensing with OFDM","I investigate how a receiver separated from the transmitter can use orthogonal frequency-division multiplexing signals for sensing while sharing the waveform with a communications link."]],
  activities:[
- ["Teaching & seminars","I teach radar transmitter and receiver theory to engineering students and give seminars on spectrum sensing and compressed sensing at national conferences."],
- ["Research leadership","At the Directorate of Research and Development in Algiers, I coordinate research on compressed spectrum sensing and experimental campaigns with software-defined radios."],
- ["Peer review","I review manuscripts for journals including IEEE Transactions on Signal Processing, Scientific Reports, Physica Scripta and Measurement Science and Technology."],
+ ["Teaching & seminars","I teach radar transmitter and receiver theory to engineering students and give seminars on spectrum sensing and compressed sensing at international conferences."],
+ ["Research leadership","At the École Militaire Polytechnique in Algiers, I coordinate research on compressed spectrum sensing and experimental campaigns with software-defined radios."],
+ ["Peer review","I have reviewed manuscripts for the following journals.",
+ ["IEEE Transactions on Signal Processing","IEEE Transactions on Consumer Electronics","Electronics Letters","Measurement Science and Technology","Physica Scripta","Wireless Personal Communications","Signals","Telecom","Scientific Reports","Discover Artificial Intelligence","International Journal of Machine Learning and Cybernetics","Journal of King Saud University – Computer and Information Sciences"]],
  ["Professional membership","Associate Member of the Institute of Physics, 2026."]]}
