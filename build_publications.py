@@ -170,6 +170,15 @@ catalogue_by_url={}
 corrections={}
 fallback=[]
 
+# Stable publication IDs mapped to the demonstration and its entry point.
+matlab_demos = {
+    'p02': ('https://github.com/LhadjBENZATER/Cooperative-Compressed-Spectrum-Sensing', 'demo_ccss'),
+    'p03': ('https://github.com/LhadjBENZATER/Support-Tracking-in-CS', 'demo_support_tracking'),
+    'p04': ('https://github.com/LhadjBENZATER/LNA-Design', 'demo_lna'),
+    'p06': ('https://github.com/LhadjBENZATER/Overlap-and-Correlation-based-fusion-rule', 'demo_fusion'),
+    'p11': ('https://github.com/LhadjBENZATER/Multivector-Redused-set-Matching-Pursuit', 'demo_mrmp'),
+}
+
 for p in records:
  identity=p['doi'].lower() or p['title']
  identity=title_alias.get(identity,identity)
@@ -227,6 +236,11 @@ for p in records:
   if suffix=='aam.pdf':fields.append(('pdf_url',root+'papers/'+filename))
   if suffix=='graphic.png':visual=f'<img style="width:100%" src="{filename}" alt="Graphical abstract for {name}">'
   actions.append(f'<a download href="{filename}">{label}</a>')
+ demo=matlab_demos.get(key)
+ if demo:
+  repo,entry_point=demo
+  actions.append(f'<a href="{e(repo)}">View MATLAB demo on GitHub</a>')
+  badges.append('MATLAB demo')
  abstract=src/(key+'-abstract.txt')
  text=entry.get('text',author_abstracts.get(str(i),''))
  heading=entry.get('heading','Abstract')
@@ -282,8 +296,13 @@ for p in records:
   visual+='<figure><figcaption>ESTIMATED COMPUTATIONAL COST · 20 SIMULATED USERS</figcaption><p style="color:white">SOMP · 100%</p><div style="background:#9eb9c3;height:15px"></div><p style="color:white">MRMP · 40.82%</p><div style="background:#76e4cb;width:40.82%;height:15px"></div><br>Relative cost in Section IV of the EUSIPCO paper. The separate radio experiment used up to eight sensing channels.</figure>'
  label=f'{p["year"]} · {e(p["type"])}'
  actions.append(f'<a href="{key}.bib" download>Download BibTeX</a>')
+ demo_note=''
+ if demo:
+  demo_note=(f'<p>To try the example, open the repository folder in MATLAB and run '
+             f'<code>{e(entry_point)}</code>. The example uses generated inputs and '
+             'illustrates the method. See the paper for the full experiments.</p>')
  note='' if p['doi'] else '<p>Conference metadata from the author’s catalogue. Verify the final proceedings details before citing.</p>'
- content=f'''<small>{label}</small><h1>{name}</h1><p>{e(p['authors'])}</p><p>{e(p['venue'])}</p><div>{summary}</div><div class="actions">{''.join(actions)}</div>{visual}<h2>Cite this work</h2>{note}<pre>{e(cite)}</pre><button onclick="navigator.clipboard.writeText(document.querySelector('pre').textContent).then(()=>this.textContent='Copied').catch(()=>this.textContent='Select the citation above')">Copy BibTeX</button>'''
+ content=f'''<small>{label}</small><h1>{name}</h1><p>{e(p['authors'])}</p><p>{e(p['venue'])}</p><div>{summary}</div><div class="actions">{''.join(actions)}</div>{demo_note}{visual}<h2>Cite this work</h2>{note}<pre>{e(cite)}</pre><button onclick="navigator.clipboard.writeText(document.querySelector('pre').textContent).then(()=>this.textContent='Copied').catch(()=>this.textContent='Select the citation above')">Copy BibTeX</button>'''
  (folder/(key+'.html')).write_text(page(title,content,meta))
  if i in (2,3,6,7,9):
   fallback.append(f'<article><small>{label}</small><h3><a href="papers/{key}.html">{name}</a></h3><p>{e(p["authors"])}</p><p>{e(p["venue"])}</p></article>')
@@ -322,10 +341,12 @@ if(id){let link=el('a',heading,p.title);link.href='papers/'+id+'.html';link.styl
 if(id==='p08')row.querySelector('small').textContent='Record under review'
 }else heading.textContent=p.title;
 ''')
-change('app.js',"let doi='https://doi.org/'+p.doi","""if(id){el('a',row,id==='p08'?'Record status':'Details & resources').href='papers/'+id+'.html';if(id!=='p08'){row.append(' · ');const bib=el('a',row,'BibTeX');bib.href='papers/'+id+'.bib';bib.download=id+'.bib'}row.append(document.createElement('br'))}
+change('app.js',"let doi='https://doi.org/'+p.doi","""if(id){el('a',row,id==='p08'?'Record status':'Details & resources').href='papers/'+id+'.html';if(id!=='p08'){row.append(' · ');const bib=el('a',row,'BibTeX');bib.href='papers/'+id+'.bib';bib.download=id+'.bib'
+if(matlabDemos[id]){row.append(' · ');el('a',row,'MATLAB demo').href=matlabDemos[id]}
+}row.append(document.createElement('br'))}
 let doi='https://doi.org/'+p.doi""")
 change('app.js',"for (const kind of new Set(papers.map(p=>p.type)))",
-       "const paperLinks=new Map("+json.dumps(list(links.items()))+")\nconst recordUpdates="+json.dumps(corrections)+"\nfor(const item of papers){const update=recordUpdates[paperLinks.get(item.title)];if(update)Object.assign(item,update)}\nfor (const kind of new Set(papers.map(p=>p.type)))")
+       "const matlabDemos="+json.dumps({k:r for k,(r,_) in matlab_demos.items()})+"\nconst paperLinks=new Map("+json.dumps(list(links.items()))+")\nconst recordUpdates="+json.dumps(corrections)+"\nfor(const item of papers){const update=recordUpdates[paperLinks.get(item.title)];if(update)Object.assign(item,update)}\nfor (const kind of new Set(papers.map(p=>p.type)))")
 change('app.js','function show(){',"""for(const item of papers){
   const key=paperLinks.get(item.title)
   if(key==='p07')Object.assign(item,{year:2024,venue:'IC-AIRES 2023 · LNNS 983, pp. 333–343, Springer, 2024'})
