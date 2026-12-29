@@ -170,13 +170,13 @@ catalogue_by_url={}
 corrections={}
 fallback=[]
 
-# Stable publication IDs mapped to the demonstration and its entry point.
+# Paper ID → repository, MATLAB entry point, archived release and software DOI.
 matlab_demos = {
-    'p02': ('https://github.com/LhadjBENZATER/Cooperative-Compressed-Spectrum-Sensing', 'demo_ccss'),
-    'p03': ('https://github.com/LhadjBENZATER/Support-Tracking-in-CS', 'demo_support_tracking'),
-    'p04': ('https://github.com/LhadjBENZATER/LNA-Design', 'demo_lna'),
-    'p06': ('https://github.com/LhadjBENZATER/Overlap-and-Correlation-based-fusion-rule', 'demo_fusion'),
-    'p11': ('https://github.com/LhadjBENZATER/Multivector-Redused-set-Matching-Pursuit', 'demo_mrmp'),
+    'p02': ('https://github.com/LhadjBENZATER/Cooperative-Compressed-Spectrum-Sensing', 'demo_ccss', 'v1.1.0', '10.5281/zenodo.24430035'),
+    'p03': ('https://github.com/LhadjBENZATER/Support-Tracking-in-CS', 'demo_support_tracking', 'v1.1.0', '10.5281/zenodo.24430031'),
+    'p04': ('https://github.com/LhadjBENZATER/LNA-Design', 'demo_lna', 'v1.1.0', '10.5281/zenodo.24430034'),
+    'p06': ('https://github.com/LhadjBENZATER/Overlap-and-Correlation-based-fusion-rule', 'demo_fusion', 'v1.1.0', '10.5281/zenodo.24430037'),
+    'p11': ('https://github.com/LhadjBENZATER/Multivector-Redused-set-Matching-Pursuit', 'demo_mrmp', 'v1.1.0', '10.5281/zenodo.24430048'),
 }
 
 for p in records:
@@ -238,8 +238,9 @@ for p in records:
   actions.append(f'<a download href="{filename}">{label}</a>')
  demo=matlab_demos.get(key)
  if demo:
-  repo,entry_point=demo
+  repo,entry_point,release,software_doi=demo
   actions.append(f'<a href="{e(repo)}">View MATLAB demo on GitHub</a>')
+  actions.append(f'<a href="https://doi.org/{e(software_doi)}" title="Zenodo {e(release)}" style="overflow-wrap:anywhere">Software DOI · {e(software_doi)}</a>')
   badges.append('MATLAB demo')
  abstract=src/(key+'-abstract.txt')
  text=entry.get('text',author_abstracts.get(str(i),''))
@@ -298,7 +299,7 @@ for p in records:
  actions.append(f'<a href="{key}.bib" download>Download BibTeX</a>')
  demo_note=''
  if demo:
-  demo_note=(f'<p>To try the example, open the repository folder in MATLAB and run '
+  demo_note=(f'<p>To run the archived example, download {e(release)} from Zenodo, open the extracted folder in MATLAB and run '
              f'<code>{e(entry_point)}</code>. The example uses generated inputs and '
              'illustrates the method. See the paper for the full experiments.</p>')
  note='' if p['doi'] else '<p>Conference metadata from the author’s catalogue. Verify the final proceedings details before citing.</p>'
@@ -342,11 +343,18 @@ if(id==='p08')row.querySelector('small').textContent='Record under review'
 }else heading.textContent=p.title;
 ''')
 change('app.js',"let doi='https://doi.org/'+p.doi","""if(id){el('a',row,id==='p08'?'Record status':'Details & resources').href='papers/'+id+'.html';if(id!=='p08'){row.append(' · ');const bib=el('a',row,'BibTeX');bib.href='papers/'+id+'.bib';bib.download=id+'.bib'
-if(matlabDemos[id]){row.append(' · ');el('a',row,'MATLAB demo').href=matlabDemos[id]}
+if(matlabDemos[id]){
+ const [repo,release,softwareDoi]=matlabDemos[id]
+ row.append(' · ');el('a',row,'MATLAB demo').href=repo
+ row.append(' · ');const softwareLink=el('a',row,'Software DOI')
+ softwareLink.href='https://doi.org/'+softwareDoi
+ softwareLink.title='Zenodo '+release+' · '+softwareDoi
+ softwareLink.setAttribute('aria-label','Software DOI for '+p.title+' ('+release+')')
+}
 }row.append(document.createElement('br'))}
 let doi='https://doi.org/'+p.doi""")
 change('app.js',"for (const kind of new Set(papers.map(p=>p.type)))",
-       "const matlabDemos="+json.dumps({k:r for k,(r,_) in matlab_demos.items()})+"\nconst paperLinks=new Map("+json.dumps(list(links.items()))+")\nconst recordUpdates="+json.dumps(corrections)+"\nfor(const item of papers){const update=recordUpdates[paperLinks.get(item.title)];if(update)Object.assign(item,update)}\nfor (const kind of new Set(papers.map(p=>p.type)))")
+       "const matlabDemos="+json.dumps({k:[r,v,d] for k,(r,_,v,d) in matlab_demos.items()})+"\nconst paperLinks=new Map("+json.dumps(list(links.items()))+")\nconst recordUpdates="+json.dumps(corrections)+"\nfor(const item of papers){const update=recordUpdates[paperLinks.get(item.title)];if(update)Object.assign(item,update)}\nfor (const kind of new Set(papers.map(p=>p.type)))")
 change('app.js','function show(){',"""for(const item of papers){
   const key=paperLinks.get(item.title)
   if(key==='p07')Object.assign(item,{year:2024,venue:'IC-AIRES 2023 · LNNS 983, pp. 333–343, Springer, 2024'})
