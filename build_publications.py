@@ -64,7 +64,7 @@ external={1:('Open article at MECS','https://www.mecs-press.org/ijitcs/ijitcs-v8
 css="""*{box-sizing:border-box}body{margin:0;color:#122e46;background:#f7faf9;font:17px/1.55 system-ui,sans-serif}main,nav{width:min(92%,860px);margin:auto}header{background:#0c2942}nav{padding:20px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}nav a{color:white;text-decoration:none}h1,h2{font-family:Georgia,serif;line-height:1.13;font-weight:normal}h1{font-size:clamp(29px,4.4vw,46px);margin:14px 0}h2{font-size:26px}main{margin:44px auto 90px}a{color:#006861;text-underline-offset:4px;overflow-wrap:anywhere}small{font-size:14px;color:#006861;font-weight:650}p{color:#425b70}article{border-top:1px solid #cadbd8;padding:19px 0}article a{font-size:19px;font-weight:600;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;font-size:14px;overflow-wrap:anywhere;background:#e9f2f1;padding:20px}figure{margin:32px 0;padding:25px 5%;background:#0c2942;color:white;border-radius:12px}figcaption{color:#80e5d3;font-size:14px;letter-spacing:1px}.flow,.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.flow{justify-content:space-between;font-size:19px;margin:18px 0 5px;text-align:center}.flow span{flex:1}.flow b{color:#80e5d3}.actions a,button{background:#006861;color:white;border-radius:6px;text-decoration:none;font:600 16px system-ui;border:none;padding:12px 17px;cursor:pointer}.actions{margin:22px 0}input,select{max-width:100%;font:inherit;padding:10px;margin:6px 0}input{width:100%}button:disabled{opacity:.4}label{display:block;margin:16px 0}footer{margin-top:40px;border-top:1px solid #c9dad9;padding-top:16px}@media(max-width:680px){.flow{flex-direction:column;gap:4px}.flow b{transform:rotate(90deg)}main{margin-top:24px}}"""
 (folder/'papers.css').write_text(css)
 def page(title,inner,meta=''):
- return f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)} | H. A. Benzater</title>{meta}<link rel="stylesheet" href="papers.css"><header><nav><a href="../index.html">H. A. Benzater</a><a href="./">Publication archive</a></nav></header><main>{inner}<footer><a href="../index.html#publications">Back to portfolio</a></footer></main></html>'''
+ return f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)} | H. A. Benzater</title>{meta}<link rel="stylesheet" href="papers.css"><header><nav><a href="../">H. A. Benzater</a><a href="./">Publication archive</a></nav></header><main>{inner}<footer><a href="../#publications">Back to portfolio</a></footer></main></html>'''
 def read(name):
  return json.JSONDecoder().raw_decode((src/name).read_text().split('=',1)[1].lstrip())[0]
 records=read('publications.js')
@@ -72,24 +72,55 @@ for p in read('changes.js')['papers']:
  if not any(x['title']==p['title'] or (p['doi'] and x['doi'].lower()==p['doi'].lower()) for x in records):records.append(p)
 def authorlist(p):return re.split(r',? and |, ',p['authors'])
 def safe(s):return re.sub(r'([&%#_$])',r'\\\1',s.replace('{','').replace('}','').replace(chr(92),'')).replace('–','--').replace('’',"'")
+# Treat commas within journal and conference names as part of the name.
+venues = {
+ 1: 'International Journal of Information Technology and Computer Science',
+ 2: 'Transactions on Emerging Telecommunications Technologies',
+ 3: 'Physica Scripta', 4: 'Circuits, Systems, and Signal Processing',
+ 5: 'Physica Scripta', 6: 'Physica Scripta',
+ 7: 'IC-AIRES 2023',
+ 11: 'European Signal Processing Conference (EUSIPCO)',
+ 17: '2026 2nd International Conference on Electrical Engineering and Advanced Technology (ICEEAT)',
+ 20: '2026 6th International Conference on Electrical, Computer and Energy Technologies (ICECET)',
+ 23: '2026 International Conference on Electrical Sciences and Technologies in Maghreb (CISTEM)',
+ 33: 'ISSPA 2025',
+}
+for ids, venue_name in [
+ ((9, 10), 'International Conference on Electronics, Energy and Measurement (IC2EM)'),
+ ((12, 13, 14), '2025 2nd International Conference on Advances in Electronics, Control and Communication Systems (ICAECCS)'),
+ ((18, 19), 'International Conference on Speech, Multimodal and Advanced Communication Systems (ICSMACS)'),
+ ((21, 22), '2026 26th International Conference on Transparent Optical Networks (ICTON)'),
+ ((29, 30, 32), '4th International Conference on Electrical Engineering (CEE2025)'),
+]:
+ venues.update(dict.fromkeys(ids,venue_name))
+
+def venue_for(p,i):
+ if i in venues:return venues[i]
+ if p['type']=='Journal':return re.split(r', (?:vol[.]? |pp[.]? |[0-9])',p['venue'],maxsplit=1,flags=re.I)[0]
+ return p['venue'].split('),')[0]+')' if '),' in p['venue'] else p['venue'].split(',')[0]
+
+# These are Zenodo identifiers, not DOIs assigned by a proceedings publisher.
+repository = {28:'10.5281/zenodo.18173936',29:'10.5281/zenodo.18174323',33:'10.5281/zenodo.18174481'}
+repo_ids = {doi:key for key,doi in repository.items()}
+cee_title = mapping[28]+': Exploring LFM and NLFM in Compressed Sensing for Cooperative Systems'
 def bib(p,key,i):
  j=p['type']=='Journal'
- kind='article' if j else 'inproceedings' if 'conference' in p['type'].lower() and p['doi'] else 'misc'
+ kind='article' if j else 'inproceedings' if 'conference' in p['type'].lower() and p['doi'] and i not in repository else 'misc'
  a={'author':' and '.join(authorlist(p)),'title':p['title'],'year':str(p['year'])}
  if j:
-  a['journal']=p['venue'].split(',')[0].split(' 99')[0].split(' 100')[0].split(' 45')[0]
+  a['journal']=venue_for(p,i)
   if i in range(1,7):
    v,n,pg=[('8','10','47--55'),('35','11','e70000'),('99','11','115123'),('45','3','2109--2122'),('100','10','105534'),('100','11','115210')][i-1]
    a.update(volume=v,number=n,pages=pg)
  elif kind=='inproceedings':
-  a['booktitle']=p['venue'].split(', pp.')[0]
-  if i==17:a.update(booktitle=p['venue'].split(',')[0],address='Batna, Algeria',publisher='IEEE')
+  a['booktitle']=venue_for(p,i)
+  if i==17:a.update(address='Batna, Algeria',publisher='IEEE')
   if i==7:a.update(booktitle='IoT-Enabled Energy Efficiency Assessment of Renewable Energy Systems and Micro-grids in Smart Cities',series='Lecture Notes in Networks and Systems',volume='983',publisher='Springer')
   m=re.search(r'pp\. (\d+)[–-](\d+)',p['venue'])
   if m:a['pages']='--'.join(m.groups())
- else:a['howpublished']=p['venue']
+ else:a['howpublished']=('Conference poster, ' if i==33 else '')+p['venue']
  if p['doi']:a['doi']=p['doi']
- return '@'+kind+'{Benzater'+key+',\n'+',\n'.join('  '+k+' = {'+('{'+safe(v)+'}' if k=='title' else safe(v))+'}' for k,v in a.items())+'\n}\n'
+ return '@'+kind+'{Benzater'+key+',\n'+',\n'.join('  '+k+' = {'+('{'+safe(v)+'}' if k=='title' else v if k=='doi' and re.fullmatch(r'[0-9A-Za-z./_()-]+',v) else safe(v))+'}' for k,v in a.items())+'\n}\n'
 links={};entries=[];allbib=[];options=[];urls=[]
 iceeat = {"doi":"10.1109/ICEEAT69776.2026.11827094","venue":"2026 2nd International Conference on Electrical Engineering and Advanced Technology (ICEEAT), Batna, Algeria, pp. 1–6","authors":"H. Zeraoula, D. Benyahia, M. Lazoul, C. Slimani, H. A. Benzater, and S. Hanfoug","year":2026,"type":"International conference"}
 summaries[17] = "We compared antennas with 4, 12, 20 and 30 interdigitated electrodes by combining a circuit model of the gap capacitance with full-wave simulations. The best electrode count depends on the operating frequency. Adding more electrodes does not always increase terahertz output."
@@ -108,8 +139,14 @@ author_abstracts = {
 def structured(data):
  return '<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org',**data},ensure_ascii=False).replace('<',r'\u003c')+'</script>'
 profile_id=root+'#researcher'
+catalogue_by_url={}
+corrections={}
+fallback=[]
+
 for p in records:
  identity=p['doi'].lower() or p['title']
+ if identity in repo_ids:identity=mapping[repo_ids[identity]-1]
+ if identity==cee_title:identity=mapping[28]
  if identity == iceeat["doi"].lower(): identity = mapping[16]
  if identity == '10.23919/eusipco63237.2025.11226247': identity=mapping[10]
  i=mapping.index(identity)+1 if identity in mapping else 0
@@ -120,8 +157,15 @@ for p in records:
  links[title]=key
  if i==7:p.update(year=2024,venue='IC-AIRES 2023 · Lecture Notes in Networks and Systems 983, pp. 333–343, Springer, 2024')
  if i==8:p.update(type='Record under review')
- if i==33:p.update(type='Conference poster')
- if i==29:title+=': Exploring LFM and NLFM in Compressed Sensing for Cooperative Systems';name=e(title)
+ if i in repository:
+  update={'doi':repository[i]}
+  if i==29:update['title']=cee_title
+  if i==33:update.update(type='Conference poster',authors='H. A. Benzater, D. Teguig, and N. Lassami')
+  # Preserve published landing-page IDs and avoid changing the raw import feed.
+  if p['doi'] and p['doi'].lower()!=repository[i]:update.pop('doi')
+  corrections[key]=update
+  p=dict(p,**update)
+  title=p['title'];name=e(title);links[title]=key
  if i==8:
   (folder/(key+'.html')).write_text(page(title,f'<small>Record under review</small><h1>{name}</h1><p>The publication details for this conference submission remain unconfirmed.</p>','<meta name="robots" content="noindex">'))
   continue
@@ -130,9 +174,12 @@ for p in records:
  (folder/(key+'.bib')).write_text(cite);allbib.append(cite)
  fields=[('title',title),('publication_date',str(p['year']))]+[('author',a) for a in authorlist(p)]
  if p['doi']:fields.append(('doi',p['doi']))
- fields.append(('journal_title' if p['type']=='Journal' else 'conference_title',p['venue'].split(',')[0] if i not in range(1,7) else cite.split('journal = {')[1].split('}')[0]))
+ fields.append(('journal_title' if p['type']=='Journal' else 'conference_title',venue_for(p,i)))
+ catalogue_by_url[url]=title
  actions=[];badges=[]
  if p['doi']:actions.append(f'<a href="https://doi.org/{e(p["doi"])}">Publisher record</a>')
+ if i in repository and p['doi']==repository[i]:
+  actions=[f'<a href="https://doi.org/{p["doi"]}">View on Zenodo</a>']
  if i in external:
   label,href=external[i];actions=[f'<a href="{href}">{label}</a>']+actions[1 if i==1 else 0:]
  allowed=[('matlab.zip','MATLAB code'),('data.zip','Dataset'),('graphic.png','Graphical abstract')]
@@ -161,11 +208,13 @@ for p in records:
        'datePublished':str(p['year']),'author':[]}
  for person in authorlist(p):
   author={'@type':'Person','name':person}
-  if 'benzater' in person.lower():author['@id']=profile_id
+  if 'benzater' in person.lower():author.update({'@id':profile_id,'url':root,'sameAs':'https://orcid.org/0009-0006-2533-0315'})
   data['author'].append(author)
  if venue:data['isPartOf']={'@type':'Periodical' if p['type']=='Journal' else 'CreativeWork','name':venue}
  if text:data['abstract']=text
- if p['doi']:data['sameAs']='https://doi.org/'+p['doi']
+ if p['doi']:
+  data['sameAs']='https://doi.org/'+p['doi']
+  data['identifier']={'@type':'PropertyValue','propertyID':'DOI','value':p['doi']}
  if 'pdf_url' in detail:data['encoding']={'@type':'MediaObject','contentUrl':detail['pdf_url'],'encodingFormat':'application/pdf'}
  for field,value in re.findall(r'^  (volume|number|pages) = [{]([^}]+)[}]',cite,re.M):
   if field=='pages':
@@ -176,10 +225,16 @@ for p in records:
     if len(pg)>1:
      fields.append(('lastpage',pg[-1]))
      data['pageEnd']=pg[-1]
-  else:fields.append(('issue' if field=='number' else 'volume',value))
+  else:
+   fields.append(('issue' if field=='number' else 'volume',value))
+   if p['type']=='Journal':
+    part={'@type':'PublicationIssue' if field=='number' else 'PublicationVolume','isPartOf':data['isPartOf']}
+    part['issueNumber' if field=='number' else 'volumeNumber']=value
+    data['isPartOf']=part
  desc=(text or summaries.get(i) or p['authors']+' — '+p['venue'])
  if len(desc)>176:desc=desc[:173].rsplit(' ',1)[0]+'…'
  meta=f'<link rel="canonical" href="{url}"><meta name="description" content="{e(desc)}">'
+ meta+=f'<link rel="alternate" type="application/x-bibtex" href="{url[:-5]}.bib">'
  meta+=''.join(f'<meta name="citation_{k}" content="{e(v)}">' for k,v in fields)+structured(data)
  if not visual and i:
   visual='<figure><figcaption>RESEARCH OVERVIEW</figcaption><div class="flow">'+'<b aria-hidden="true">→</b>'.join('<span>'+e(x)+'</span>' for x in ideas[i-1].split('|'))+'</div></figure>'
@@ -190,9 +245,11 @@ for p in records:
  note='' if p['doi'] else '<p>Conference metadata from the author’s catalogue. Verify the final proceedings details before citing.</p>'
  content=f'''<small>{label}</small><h1>{name}</h1><p>{e(p['authors'])}</p><p>{e(p['venue'])}</p><div>{summary}</div><div class="actions">{''.join(actions)}</div>{visual}<h2>Cite this work</h2>{note}<pre>{e(cite)}</pre><button onclick="navigator.clipboard.writeText(document.querySelector('pre').textContent).then(()=>this.textContent='Copied').catch(()=>this.textContent='Select the citation above')">Copy BibTeX</button>'''
  (folder/(key+'.html')).write_text(page(title,content,meta))
- entries.append((-p['year'],f'<article><small>{label} {" · ".join(badges)}</small><br><a href="{key}.html">{name}</a><br>{e(p["authors"])}<br>{e(p["venue"])}</article>'))
+ if i in (2,3,6,7,9):
+  fallback.append(f'<article><small>{label}</small><h3><a href="papers/{key}.html">{name}</a></h3><p>{e(p["authors"])}</p><p>{e(p["venue"])}</p></article>')
+ entries.append((-p['year'],f'<article><small>{label} {" · ".join(badges)}</small><br><a href="{key}.html">{name}</a><br>{e(p["authors"])}<br>{e(p["venue"])}</article>',url))
 (folder/'all.bib').write_text('\n'.join(allbib))
-(folder/'index.html').write_text(page('Publication archive','<h1>Publication archive</h1><p>Explore individual papers, research summaries and available files.</p><div class="actions"><a download href="all.bib">Download all BibTeX</a></div><input type="search" aria-label="Filter papers" placeholder="Search by author, topic, venue or year" oninput="for(let a of document.querySelectorAll(\'article\'))a.hidden=!a.textContent.toLowerCase().includes(this.value.toLowerCase())"><p id="empty" hidden>No matching records</p>'+''.join(x for _,x in sorted(entries))+'<script>document.querySelector("input").addEventListener("input",()=>document.getElementById("empty").hidden=!!document.querySelector("article:not([hidden])"))</script>'))
+(folder/'index.html').write_text(page('Publication archive','<h1>Publication archive</h1><p>Explore individual papers, research summaries and available files.</p><div class="actions"><a download href="all.bib">Download all BibTeX</a></div><input type="search" aria-label="Filter papers" placeholder="Search by author, topic, venue or year" oninput="for(let a of document.querySelectorAll(\'article\'))a.hidden=!a.textContent.toLowerCase().includes(this.value.toLowerCase())"><p id="empty" hidden>No matching records</p>'+''.join(x for _,x,_ in sorted(entries))+'<script>document.querySelector("input").addEventListener("input",()=>document.getElementById("empty").hidden=!!document.querySelector("article:not([hidden])"))</script>'))
 # List only canonical, public URLs. Keep the text version as an independent fallback.
 import xml.etree.ElementTree as ET
 public_urls=list(dict.fromkeys([root,root+'papers/']+urls))
@@ -227,7 +284,8 @@ if(id==='p08')row.querySelector('small').textContent='Record under review'
 ''')
 change('app.js',"let doi='https://doi.org/'+p.doi","""if(id){el('a',row,id==='p08'?'Record status':'Details & resources').href='papers/'+id+'.html';if(id!=='p08'){row.append(' · ');const bib=el('a',row,'BibTeX');bib.href='papers/'+id+'.bib';bib.download=id+'.bib'}row.append(document.createElement('br'))}
 let doi='https://doi.org/'+p.doi""")
-change('app.js','function show(){','const paperLinks=new Map('+json.dumps(list(links.items()))+')\nfunction show(){')
+change('app.js',"for (const kind of new Set(papers.map(p=>p.type)))",
+       "const paperLinks=new Map("+json.dumps(list(links.items()))+")\nconst recordUpdates="+json.dumps(corrections)+"\nfor(const item of papers){const update=recordUpdates[paperLinks.get(item.title)];if(update)Object.assign(item,update)}\nfor (const kind of new Set(papers.map(p=>p.type)))")
 change('app.js','function show(){',"""for(const item of papers){
   const key=paperLinks.get(item.title)
   if(key==='p07')Object.assign(item,{year:2024,venue:'IC-AIRES 2023 · LNNS 983, pp. 333–343, Springer, 2024'})
@@ -271,20 +329,43 @@ profiles = [
     ('ResearchGate', 'https://www.researchgate.net/profile/Hadj-Benzater'),
     ('Web of Science', 'https://www.webofscience.com/wos/author/record/KBB-2975-2024'),
     ('LinkedIn', 'https://www.linkedin.com/in/hadj-abdelkader-benzater-070869179/'),
+    ('Academia.edu', 'https://emp.academia.edu/HadjAbdelkaderBenzater'),
     ('GitHub', 'https://github.com/LhadjBENZATER'),
 ]
 person.update(jobTitle='Lecturer & Research Team Leader', honorificSuffix='PhD',
               sameAs=[url for label,url in profiles])
-profile_links = ''.join(f'<a href="{e(url)}">{e(label)}</a>' for label,url in profiles)
+profile_links = ''.join(('<a id="code" ' if label=='GitHub' else '<a ')+f'href="{e(url)}">{e(label)}</a>' for label,url in profiles)
 homepage = out / 'index.html'
 markup = homepage.read_text()
 change('app.js', "$('role').textContent=profile.role", "$('role').textContent=/PhD/i.test(profile.role)?profile.role:'PhD · '+profile.role")
-directory = '<section class="wrap academic-links" aria-label="Academic profiles">' + profile_links + '</section>'
+directory = '<section id="contact" class="wrap academic-links" aria-label="Academic profiles">' + profile_links + '</section>'
 homepage.write_text(markup.replace('<footer>', directory+'<footer>',1))
 with (out/'style.css').open('a') as style:
     style.write('.academic-links{display:flex;flex-wrap:wrap;gap:12px 24px;padding-block:24px}.academic-links a{color:#006962;font-weight:600;text-decoration:underline;text-underline-offset:4px}')
 
-headmeta(out/'index.html',root,structured({'@type':'ProfilePage','url':root,'mainEntity':person}))
+# Render core identity and selected links in HTML, before JavaScript runs.
+profile_source=(src/'profile.js').read_text()
+def profile_value(field,default):
+ m=re.search(r'(?:^|[,{])\s*'+field+r'\s*:\s*("(?:[^"\\]|\\.)*")',profile_source,re.M)
+ return json.loads(m[1]) if m else default
+researcher=profile_value('name',person['name'])
+biography=profile_value('bio','Research on compressed sensing, radar and RF engineering at École Militaire Polytechnique.')
+description='Hadj Abdelkader Benzater at École Militaire Polytechnique, Algiers. Publications on compressed sensing, radar, RF engineering, SDR and FPGA experiments.'
+change('index.html','<title>Hadj Abdelkader Benzater | Research portfolio</title>',
+       '<title>Hadj Abdelkader Benzater | Compressed sensing, radar and RF engineering</title>')
+change('index.html','<h1></h1>','<h1>'+e(researcher)+'</h1>')
+change('app.js',"document.querySelector('h1').append(","document.querySelector('h1').replaceChildren(")
+change('index.html','<span id="city"></span>','<span id="city">'+e(profile_value("location","Algiers, Algeria"))+'</span>')
+change('index.html','<div id="role"></div>','<div id="role">'+e(profile_value("role",person["jobTitle"]))+'</div>')
+change('index.html','<p id="bio"></p>','<p id="bio">'+e(biography)+'</p>')
+change('index.html','<a id="scholar">','<a id="scholar" href="'+e(profile_value("scholar",profiles[0][1]))+'">')
+change('index.html','<div id="results"></div>','<div id="results">'+''.join(fallback)+'</div>')
+change('edit.html','</title>','</title><meta name="robots" content="noindex">')
+person.update(name=researcher,description=biography,knowsAbout=['Compressed sensing','Radar signal processing','RF engineering','Software-defined radio','FPGA'])
+headmeta(homepage,root,'<meta name="description" content="'+e(description)+'">'+structured({'@type':'ProfilePage','url':root,'mainEntity':person}))
+catalogue=[{'@type':'ListItem','position':pos,'url':url,'name':catalogue_by_url[url]}
+           for pos,(_,_,url) in enumerate(sorted(entries),1)]
+change('papers/index.html','</title>','</title>'+structured({'@type':'CollectionPage','url':root+'papers/','name':'Publication archive of '+researcher,'mainEntity':{'@type':'ItemList','numberOfItems':len(catalogue),'itemListElement':catalogue}}))
 
 # Optional journal lists in the academic activities section.
 change('app.js','for(let [name,body] of entries)', 'for(let [name,body,journals] of entries)')
