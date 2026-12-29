@@ -337,6 +337,17 @@ def change(file,a,b):
  path.write_text(s.replace(a,b,1))
 change('edit.html','<main>','<main><p><a class="link" href="papers/files.html">Add manuscripts, MATLAB code, data or graphics</a></p>')
 change('index.html','<h2>Publications</h2>','<h2>Publications</h2><p><a style="color:#006962" href="papers/">Browse all papers and resources</a> &nbsp; · &nbsp; <a style="color:#006962" download href="papers/all.bib">Download BibTeX collection</a></p><p><small>Excluded from publication totals · <a href="papers/p08.html">ITC 2024 submission awaiting verification</a></small></p>')
+
+isnib = """<aside id="isnib-2026" aria-label="ISNIB 2026 award and presentation" style="scroll-margin-top:96px;border-left:4px solid #00766f;padding:16px 20px;margin:24px 0;background:#e6f2ef;color:#102443;overflow-wrap:anywhere">
+<small style="font-weight:700;letter-spacing:.045em">ISNIB 2026 &nbsp; · &nbsp; AWARDS &amp; PRESENTATIONS</small>
+<h3 style="margin:6px 0 10px;font-size:1.2rem;line-height:1.35">Best Paper Award — Computer Networks Track</h3>
+<p style="margin:0 0 8px;color:#102443"><cite style="font-style:normal">A Hardware-Oriented Haar–SRM–RMP Compressive Spectrum-Sensing Chain with a Proposed PRH–OSCM–CFAR Detector</cite></p>
+<p style="margin:0 0 6px;color:#40586b">International Symposium on iNnovative Informatics of Biskra · Biskra, Algeria · 9–10 December 2026</p>
+<strong style="font-size:.94rem;color:#005e59">Presented · Proceedings pending</strong>
+</aside>"""
+change('index.html','<p><strong id="impact">',isnib+'<p><strong id="impact">')
+change('papers/index.html','<input type="search"',isnib+'<input type="search"')
+
 change('app.js',"el('h3',row,p.title);",'''const heading=el('h3',row),id=paperLinks.get(p.title)
 if(id){let link=el('a',heading,p.title);link.href='papers/'+id+'.html';link.style.cssText='color:inherit;text-decoration:none'
 if(id==='p08')row.querySelector('small').textContent='Record under review'
