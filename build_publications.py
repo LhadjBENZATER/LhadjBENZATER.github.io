@@ -65,7 +65,8 @@ css="""*{box-sizing:border-box}body{margin:0;color:#122e46;background:#f7faf9;fo
 css+='''
 main p,main h1{overflow-wrap:anywhere}
 .extended p{line-height:1.65}
-.display-equation>div{min-width:0;overflow-x:auto}
+.display-equation>div{min-width:0}
+@media(max-width:420px){#eq-2>div{overflow-x:auto;padding-block:8px}}
 .display-equation math{flex:none}
 .plots>div{min-width:0}
 @media(max-width:420px){#eq-2{grid-template-columns:1fr;row-gap:5px}#eq-2>span{text-align:right}#eq-2>div{justify-content:safe center}}
