@@ -62,6 +62,28 @@ summaries={
 ready={2,3,4,5,6,7,9,10,12,13,14,18,19,20,21,22,23,24,25,26}
 external={1:('Open article at MECS','https://www.mecs-press.org/ijitcs/ijitcs-v8-n10/v8n10-6.html'),11:('Read proceedings PDF','https://eurasip.org/Proceedings/Eusipco/Eusipco2025/pdfs/0002732.pdf')}
 css="""*{box-sizing:border-box}body{margin:0;color:#122e46;background:#f7faf9;font:17px/1.55 system-ui,sans-serif}main,nav{width:min(92%,860px);margin:auto}header{background:#0c2942}nav{padding:20px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}nav a{color:white;text-decoration:none}h1,h2{font-family:Georgia,serif;line-height:1.13;font-weight:normal}h1{font-size:clamp(29px,4.4vw,46px);margin:14px 0}h2{font-size:26px}main{margin:44px auto 90px}a{color:#006861;text-underline-offset:4px;overflow-wrap:anywhere}small{font-size:14px;color:#006861;font-weight:650}p{color:#425b70}article{border-top:1px solid #cadbd8;padding:19px 0}article a{font-size:19px;font-weight:600;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;font-size:14px;overflow-wrap:anywhere;background:#e9f2f1;padding:20px}figure{margin:32px 0;padding:25px 5%;background:#0c2942;color:white;border-radius:12px}figcaption{color:#80e5d3;font-size:14px;letter-spacing:1px}.flow,.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.flow{justify-content:space-between;font-size:19px;margin:18px 0 5px;text-align:center}.flow span{flex:1}.flow b{color:#80e5d3}.actions a,button{background:#006861;color:white;border-radius:6px;text-decoration:none;font:600 16px system-ui;border:none;padding:12px 17px;cursor:pointer}.actions{margin:22px 0}input,select{max-width:100%;font:inherit;padding:10px;margin:6px 0}input{width:100%}button:disabled{opacity:.4}label{display:block;margin:16px 0}footer{margin-top:40px;border-top:1px solid #c9dad9;padding-top:16px}@media(max-width:680px){.flow{flex-direction:column;gap:4px}.flow b{transform:rotate(90deg)}main{margin-top:24px}}"""
+css+='''
+main p,main h1{overflow-wrap:anywhere}
+.extended p{line-height:1.65}
+.display-equation>div{min-width:0;overflow-x:auto}
+.display-equation math{flex:none}
+.plots>div{min-width:0}
+@media(max-width:420px){#eq-2{grid-template-columns:1fr;row-gap:5px}#eq-2>span{text-align:right}#eq-2>div{justify-content:safe center}}
+.extended sub,.extended sup{line-height:0}
+.display-equation{margin:20px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:9px;color:#0c2942;font-family:Georgia,serif;padding:12px 0;border-block:1px solid #cbdcd9}
+.display-equation>div{font-size:1.08em;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 22px}
+.display-equation>div>span{white-space:nowrap}
+.display-equation math{font-family:math;font-size:1.07em}
+.extended figure{background:white;color:#173247;border:1px solid #cbdcd9;padding:14px 12px;margin:26px 0}
+.extended img{width:100%;height:auto;display:block}
+.extended figure a{display:block}
+.extended figcaption{color:#344e63;letter-spacing:normal;font-size:15px;border-top:1px solid #dfebe9;margin-top:13px;padding:12px 3px 2px}
+.plots{display:grid;gap:14px;grid-template-columns:1fr 1fr;text-align:center;font-size:14px}
+.plots span{display:block;margin-top:6px}
+@media(max-width:700px){.plots{grid-template-columns:1fr}.display-equation>div{font-size:1em}.extended figure{padding:9px 6px}}
+@media(max-width:410px){.display-equation>div{font-size:0.92em}.display-equation math{font-size:1em}}
+@media print{.extended figure,.display-equation{break-inside:avoid}}
+'''
 (folder/'papers.css').write_text(css)
 def page(title,inner,meta=''):
  return f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)} | H. A. Benzater</title>{meta}<link rel="stylesheet" href="papers.css"><header><nav><a href="../">H. A. Benzater</a><a href="./">Publication archive</a></nav></header><main>{inner}<footer><a href="../#publications">Back to portfolio</a></footer></main></html>'''
@@ -138,6 +160,10 @@ author_abstracts = {
 }
 def structured(data):
  return '<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org',**data},ensure_ascii=False).replace('<',r'\u003c')+'</script>'
+# Reviewed text keyed to permanent publication pages. Keep the import feed intact.
+publication_texts=json.loads((src/'publication-texts.json').read_text(encoding='utf-8'))
+# Continue recognizing the original URL when a later import uses a corrected title.
+title_alias={item['title']:mapping[int(key[1:])-1] for key,item in publication_texts.items() if 'title' in item}
 profile_id=root+'#researcher'
 catalogue_by_url={}
 corrections={}
@@ -145,6 +171,7 @@ fallback=[]
 
 for p in records:
  identity=p['doi'].lower() or p['title']
+ identity=title_alias.get(identity,identity)
  if identity in repo_ids:identity=mapping[repo_ids[identity]-1]
  if identity==cee_title:identity=mapping[28]
  if identity == iceeat["doi"].lower(): identity = mapping[16]
@@ -157,12 +184,15 @@ for p in records:
  links[title]=key
  if i==7:p.update(year=2024,venue='IC-AIRES 2023 · Lecture Notes in Networks and Systems 983, pp. 333–343, Springer, 2024')
  if i==8:p.update(type='Record under review')
+ entry=publication_texts.get(key,{})
+ update={field:entry[field] for field in ('title','authors') if field in entry}
  if i in repository:
-  update={'doi':repository[i]}
+  update['doi']=repository[i]
   if i==29:update['title']=cee_title
   if i==33:update.update(type='Conference poster',authors='H. A. Benzater, D. Teguig, and N. Lassami')
   # Preserve published landing-page IDs and avoid changing the raw import feed.
   if p['doi'] and p['doi'].lower()!=repository[i]:update.pop('doi')
+ if update:
   corrections[key]=update
   p=dict(p,**update)
   title=p['title'];name=e(title);links[title]=key
@@ -197,10 +227,19 @@ for p in records:
   if suffix=='graphic.png':visual=f'<img style="width:100%" src="{filename}" alt="Graphical abstract for {name}">'
   actions.append(f'<a download href="{filename}">{label}</a>')
  abstract=src/(key+'-abstract.txt')
- text=author_abstracts.get(str(i),'')
+ text=entry.get('text',author_abstracts.get(str(i),''))
+ heading=entry.get('heading','Abstract')
  if abstract.is_file() and not abstract.is_symlink() and abstract.read_text().strip():
   text=abstract.read_text().strip()
- summary='<h2>Abstract</h2><p>'+e(text)+'</p>' if text else e(summaries.get(i,''))
+  heading='Abstract'
+ if i==38 and heading=='Extended abstract':
+  for asset in ('p38-fig1a.png','p38-fig1b.png','p38-fig2.png'):
+   assert not (src/asset).is_symlink() and (src/asset).is_file()
+   shutil.copyfile(src/asset,folder/asset)
+  body=(src/'p38-extended.inc').read_text(encoding='utf-8')
+  summary='<section class="extended"><h2>Extended abstract</h2>'+body+'</section>'
+ else:
+  summary=f'<h2>{e(heading)}</h2><p>{e(text)}</p>' if text else e(summaries.get(i,''))
  detail=dict(fields)
  venue=detail.get('journal_title') or detail.get('conference_title')
  data={'@type':'ScholarlyArticle' if p['type']!='Conference poster' else 'CreativeWork',
@@ -211,7 +250,7 @@ for p in records:
   if 'benzater' in person.lower():author.update({'@id':profile_id,'url':root,'sameAs':'https://orcid.org/0009-0006-2533-0315'})
   data['author'].append(author)
  if venue:data['isPartOf']={'@type':'Periodical' if p['type']=='Journal' else 'CreativeWork','name':venue}
- if text:data['abstract']=text
+ if text:data['description' if heading=='Poster description' else 'abstract']=text
  if p['doi']:
   data['sameAs']='https://doi.org/'+p['doi']
   data['identifier']={'@type':'PropertyValue','propertyID':'DOI','value':p['doi']}
@@ -236,7 +275,7 @@ for p in records:
  meta=f'<link rel="canonical" href="{url}"><meta name="description" content="{e(desc)}">'
  meta+=f'<link rel="alternate" type="application/x-bibtex" href="{url[:-5]}.bib">'
  meta+=''.join(f'<meta name="citation_{k}" content="{e(v)}">' for k,v in fields)+structured(data)
- if not visual and i:
+ if not visual and i and heading!='Extended abstract':
   visual='<figure><figcaption>RESEARCH OVERVIEW</figcaption><div class="flow">'+'<b aria-hidden="true">→</b>'.join('<span>'+e(x)+'</span>' for x in ideas[i-1].split('|'))+'</div></figure>'
  if i==11 and 'Graphical abstract' not in badges:
   visual+='<figure><figcaption>ESTIMATED COMPUTATIONAL COST · 20 SIMULATED USERS</figcaption><p style="color:white">SOMP · 100%</p><div style="background:#9eb9c3;height:15px"></div><p style="color:white">MRMP · 40.82%</p><div style="background:#76e4cb;width:40.82%;height:15px"></div><br>Relative cost in Section IV of the EUSIPCO paper. The separate radio experiment used up to eight sensing channels.</figure>'
