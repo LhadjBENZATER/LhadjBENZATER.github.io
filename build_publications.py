@@ -328,7 +328,7 @@ profiles = [
     ('Scopus', 'https://www.scopus.com/authid/detail.uri?authorId=59378066900'),
     ('ResearchGate', 'https://www.researchgate.net/profile/Hadj-Benzater'),
     ('Web of Science', 'https://www.webofscience.com/wos/author/record/KBB-2975-2024'),
-    ('LinkedIn', 'https://www.linkedin.com/in/hadj-abdelkader-benzater-070869179/'),
+    ('LinkedIn', 'https://www.linkedin.com/in/hadj-abdelkader-benzater/'),
     ('Academia.edu', 'https://emp.academia.edu/HadjAbdelkaderBenzater'),
     ('GitHub', 'https://github.com/LhadjBENZATER'),
 ]
