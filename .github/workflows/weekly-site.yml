@@ -36,7 +36,7 @@ jobs:
           set -eu
           python -m unittest test_portfolio.Test.test_catalogue
           mkdir _site
-          for file in index.html edit.html editor.js changes.js merge.js style.css app.js profile.js publications.js; do
+          for file in index.html ccss.html edit.html editor.js changes.js merge.js style.css app.js profile.js publications.js; do
             test -s "dist/$file"
             cp "dist/$file" _site/
           done
