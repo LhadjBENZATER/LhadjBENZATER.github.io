@@ -241,6 +241,9 @@ for p in records:
  if key == 'p11':
   actions.append(f'<a href="{mrmp_simulator}">Open MRMP Interactive Simulator</a>')
   badges.append('Interactive simulator')
+ if key in ('p04', 'p09'):
+  actions.append('<a href="../lna.html">Open LNA Design Tool</a>')
+  badges.append('Interactive design tool')
  demo=matlab_demos.get(key)
  if demo:
   repo,entry_point,release,software_doi=demo
@@ -344,6 +347,7 @@ change('edit.html','<main>','<main><p><a class="link" href="papers/files.html">A
 # The playground is self-contained so the same file also works offline.
 shutil.copyfile(src / 'playground.html', out / 'playground.html')
 shutil.copyfile(src / 'vds.html', out / 'vds.html')
+shutil.copyfile(src / 'lna.html', out / 'lna.html')
 # List the labs and the supporting dataset together in Software.
 resources = f"""<div class="ccss-resources">
 <article id="compressed-sensing-playground">
@@ -370,6 +374,12 @@ resources = f"""<div class="ccss-resources">
 <p>Compare OMP, SOMP and MRMP across nine receiver conditions using 200 held-out trials. The archive includes MATLAB and Python readers, calibration data and an offline results explorer.</p>
 <div class="soft-links"><a href="{ccss_benchmark}">View dataset on Zenodo</a><a href="{ccss_benchmark}/files/CCSS-Benchmark_v0.1.0.zip?download=1">Download ZIP (48.8 MB)</a></div>
 </article>
+<article id="lna-design">
+<div class="soft-label">Interactive RF design</div>
+<h3><a href="lna.html">LNA Design Tool</a></h3>
+<p>Design a low-noise amplifier around the ATF-34143. Move the source match on a Smith chart, compare gain and receiver noise figure, and calculate ideal input and output matching networks.</p>
+<div class="soft-links"><a href="lna.html">Open design tool</a><a href="lna.html" download="LNA_Design_Tool.html">Save offline copy</a><a href="https://github.com/LhadjBENZATER/LNA-Design">MATLAB source</a><a href="papers/p04.html">Read the LNA paper</a></div>
+</article>
 </div>"""
 home_file = out / 'index.html'
 home_html = home_file.read_text()
@@ -385,6 +395,7 @@ with (out / 'style.css').open('a') as style:
 #software .ccss-resources h3 a:hover{text-decoration:underline}
 #software .ccss-resources p{margin:12px 0 16px}
 #software .ccss-resources .soft-links{margin-top:auto}
+#software #lna-design{grid-column:1/-1}
 @media(max-width:940px){#software .ccss-resources{grid-template-columns:1fr}}
 """)
 change('index.html','<h2>Publications</h2>','<h2>Publications</h2><p><a style="color:#006962" href="papers/">Browse all papers and resources</a> &nbsp; · &nbsp; <a style="color:#006962" download href="papers/all.bib">Download BibTeX collection</a></p><p><small>Excluded from publication totals · <a href="papers/p08.html">ITC 2024 submission awaiting verification</a></small></p>')
