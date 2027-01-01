@@ -343,6 +343,7 @@ def change(file,a,b):
 change('edit.html','<main>','<main><p><a class="link" href="papers/files.html">Add manuscripts, MATLAB code, data or graphics</a></p>')
 # The playground is self-contained so the same file also works offline.
 shutil.copyfile(src / 'playground.html', out / 'playground.html')
+shutil.copyfile(src / 'vds.html', out / 'vds.html')
 # List the labs and the supporting dataset together in Software.
 resources = f"""<div class="ccss-resources">
 <article id="compressed-sensing-playground">
@@ -350,6 +351,12 @@ resources = f"""<div class="ccss-resources">
 <h3><a href="playground.html">Compressed Sensing Playground</a></h3>
 <p>Compare OMP, SOMP, CoSaMP, SP and MRMP on the same sparse signal. Vary the compression ratio, noise and receiver phases, then export paired Monte Carlo results.</p>
 <div class="soft-links"><a href="playground.html">Open playground</a><a href="playground.html" download="Compressed_Sensing_Playground.html">Save offline copy</a></div>
+</article>
+<article id="vds-demonstrator">
+<div class="soft-label">Interactive experiment</div>
+<h3><a href="vds.html">VDS Demonstrator</a></h3>
+<p>Explore Virtual Data Synthesis with two to eight receivers. Adjust phase and noise correlation, then compare predicted SNR gain and noise covariance with simulated values.</p>
+<div class="soft-links"><a href="vds.html">Open demonstrator</a><a href="vds.html" download="VDS_Demonstrator.html">Save offline copy</a></div>
 </article>
 <article id="mrmp-simulator">
 <div class="soft-label">Interactive demo</div>
@@ -371,7 +378,7 @@ home_file.write_text(home_html[:software_end] + resources + '\n' + home_html[sof
 with (out / 'style.css').open('a') as style:
  style.write("""
 #software{row-gap:30px}
-#software .ccss-resources{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 3%;padding-top:28px;border-top:1px solid #cfdee2}
+#software .ccss-resources{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 4%;padding-top:28px;border-top:1px solid #cfdee2}
 #software .ccss-resources article{display:flex;flex-direction:column;align-items:flex-start;min-width:0;scroll-margin-top:100px}
 #software .ccss-resources h3{margin:8px 0 0;font-size:clamp(1.25rem,2vw,1.55rem);line-height:1.25}
 #software .ccss-resources h3 a{color:inherit;text-decoration:none}
