@@ -350,6 +350,9 @@ shutil.copyfile(src / 'vds.html', out / 'vds.html')
 shutil.copyfile(src / 'mrmp.html', out / 'mrmp.html')
 shutil.copyfile(src / 'benchmark.html', out / 'benchmark.html')
 shutil.copyfile(src / 'lna.html', out / 'lna.html')
+# The directory and RF explorer are standalone pages on the portfolio domain.
+shutil.copyfile(src / 'lab.html', out / 'lab.html')
+shutil.copyfile(src / 'rf-sensing.html', out / 'rf-sensing.html')
 # List the labs and the supporting dataset together in Software.
 resources = f"""<div class="ccss-resources">
 <article id="compressed-sensing-playground">
@@ -376,6 +379,12 @@ resources = f"""<div class="ccss-resources">
 <p>Compare OMP, SOMP and MRMP across nine receiver conditions using 200 held-out trials. Explore recovery rates and false alarms online, or download the data and MATLAB and Python readers.</p>
 <div class="soft-links"><a href="benchmark.html">Explore results</a><a href="benchmark.html" download="CCSS-Benchmark.html">Save offline copy</a><a href="{ccss_benchmark}">Zenodo record</a><a href="{ccss_benchmark}/files/CCSS-Benchmark_v0.1.0.zip?download=1">Download ZIP (48.8 MB)</a></div>
 </article>
+<article id="rf-sensing">
+<div class="soft-label">RF front ends · Spectrum sensing</div>
+<h3><a href="rf-sensing.html">RF Front-End &amp; Sensing Explorer</a></h3>
+<p>Compare energy detection with and without a low-noise amplifier. See how input loss, gain, noise figure and calibration errors affect sensitivity and false alarms.</p>
+<div class="soft-links"><a href="rf-sensing.html">Open explorer</a><a href="rf-sensing.html" download="RF_Sensing_Explorer.html">Save offline copy</a><a href="lna.html">Design an LNA</a></div>
+</article>
 <article id="lna-design">
 <div class="soft-label">Interactive RF design</div>
 <h3><a href="lna.html">LNA Design Tool</a></h3>
@@ -385,6 +394,9 @@ resources = f"""<div class="ccss-resources">
 </div>"""
 home_file = out / 'index.html'
 home_html = home_file.read_text()
+# Preserve the Software anchor for existing bookmarks and link directly to the lab.
+home_html = home_html.replace('<a href="#software">Software</a>', '<a href="#software">Software</a><a href="lab.html">Lab</a>', 1)
+home_html = home_html.replace('Telecommunications Lab &nbsp;·&nbsp; MATLAB and Python', '<a href="lab.html">Telecommunications Lab</a> &nbsp;·&nbsp; MATLAB and Python', 1)
 software_end = home_html.index('</section>', home_html.index('<section id="software"'))
 home_file.write_text(home_html[:software_end] + resources + '\n' + home_html[software_end:])
 with (out / 'style.css').open('a') as style:
@@ -397,7 +409,8 @@ with (out / 'style.css').open('a') as style:
 #software .ccss-resources h3 a:hover{text-decoration:underline}
 #software .ccss-resources p{margin:12px 0 16px}
 #software .ccss-resources .soft-links{margin-top:auto}
-#software #lna-design{grid-column:1/-1}
+#software .soft-label a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+#software .soft-label a:hover{color:#006c65}
 @media(max-width:940px){#software .ccss-resources{grid-template-columns:1fr}}
 """)
 change('index.html','<h2>Publications</h2>','<h2>Publications</h2><p><a style="color:#006962" href="papers/">Browse all papers and resources</a> &nbsp; · &nbsp; <a style="color:#006962" download href="papers/all.bib">Download BibTeX collection</a></p><p><small>Excluded from publication totals · <a href="papers/p08.html">ITC 2024 submission awaiting verification</a></small></p>')
