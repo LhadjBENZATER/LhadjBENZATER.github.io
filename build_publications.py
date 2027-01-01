@@ -171,6 +171,8 @@ corrections={}
 fallback=[]
 
 # Paper ID → repository, MATLAB entry point, archived release and software DOI.
+mrmp_simulator = 'https://mrmp-interactive-simulator.poisedlinen512.chatgpt.site/'
+ccss_benchmark = 'https://zenodo.org/records/25846617'
 matlab_demos = {
     'p02': ('https://github.com/LhadjBENZATER/Cooperative-Compressed-Spectrum-Sensing', 'demo_ccss', 'v1.1.0', '10.5281/zenodo.24430035'),
     'p03': ('https://github.com/LhadjBENZATER/Support-Tracking-in-CS', 'demo_support_tracking', 'v1.1.0', '10.5281/zenodo.24430031'),
@@ -236,6 +238,9 @@ for p in records:
   if suffix=='aam.pdf':fields.append(('pdf_url',root+'papers/'+filename))
   if suffix=='graphic.png':visual=f'<img style="width:100%" src="{filename}" alt="Graphical abstract for {name}">'
   actions.append(f'<a download href="{filename}">{label}</a>')
+ if key == 'p11':
+  actions.append(f'<a href="{mrmp_simulator}">Open MRMP Interactive Simulator</a>')
+  badges.append('Interactive simulator')
  demo=matlab_demos.get(key)
  if demo:
   repo,entry_point,release,software_doi=demo
@@ -336,6 +341,37 @@ def change(file,a,b):
  assert a in s,a
  path.write_text(s.replace(a,b,1))
 change('edit.html','<main>','<main><p><a class="link" href="papers/files.html">Add manuscripts, MATLAB code, data or graphics</a></p>')
+# Keep the interactive example and supporting dataset together in Software.
+resources = f"""<div class="ccss-resources">
+<article id="mrmp-simulator">
+<div class="soft-label">Interactive demo</div>
+<h3><a href="{mrmp_simulator}">MRMP Interactive Simulator</a></h3>
+<p>Follow each iteration of MRMP on a single test frame. Inspect the selected bins and residuals, then compare recovery with and without virtual data synthesis.</p>
+<div class="soft-links"><a href="{mrmp_simulator}">Launch simulator</a><a href="papers/p11.html">Read the MRMP paper</a></div>
+</article>
+<article id="ccss-benchmark">
+<div class="soft-label">Synthetic dataset · v0.1.0</div>
+<h3><a href="{ccss_benchmark}">CCSS-Benchmark</a></h3>
+<p>Compare OMP, SOMP and MRMP across nine receiver conditions using 200 held-out trials. The archive includes MATLAB and Python readers, calibration data and an offline results explorer.</p>
+<div class="soft-links"><a href="{ccss_benchmark}">View dataset on Zenodo</a><a href="{ccss_benchmark}/files/CCSS-Benchmark_v0.1.0.zip?download=1">Download ZIP (48.8 MB)</a></div>
+</article>
+</div>"""
+home_file = out / 'index.html'
+home_html = home_file.read_text()
+software_end = home_html.index('</section>', home_html.index('<section id="software"'))
+home_file.write_text(home_html[:software_end] + resources + '\n' + home_html[software_end:])
+with (out / 'style.css').open('a') as style:
+ style.write("""
+#software{row-gap:30px}
+#software .ccss-resources{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 4%;padding-top:28px;border-top:1px solid #cfdee2}
+#software .ccss-resources article{display:flex;flex-direction:column;align-items:flex-start;min-width:0;scroll-margin-top:100px}
+#software .ccss-resources h3{margin:8px 0 0;font-size:clamp(1.25rem,2vw,1.55rem);line-height:1.25}
+#software .ccss-resources h3 a{color:inherit;text-decoration:none}
+#software .ccss-resources h3 a:hover{text-decoration:underline}
+#software .ccss-resources p{margin:12px 0 16px}
+#software .ccss-resources .soft-links{margin-top:auto}
+@media(max-width:850px){#software .ccss-resources{grid-template-columns:1fr}}
+""")
 change('index.html','<h2>Publications</h2>','<h2>Publications</h2><p><a style="color:#006962" href="papers/">Browse all papers and resources</a> &nbsp; · &nbsp; <a style="color:#006962" download href="papers/all.bib">Download BibTeX collection</a></p><p><small>Excluded from publication totals · <a href="papers/p08.html">ITC 2024 submission awaiting verification</a></small></p>')
 
 isnib = """<aside id="isnib-2026" aria-label="ISNIB 2026 award and presentation" style="scroll-margin-top:96px;border-left:4px solid #00766f;padding:16px 20px;margin:24px 0;background:#e6f2ef;color:#102443;overflow-wrap:anywhere">
