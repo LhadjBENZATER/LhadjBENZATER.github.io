@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VDS Demonstrator | Telecommunications Lab | Hadj Abdelkader Benzater</title>
+<meta name="description" content="An interactive Virtual Data Synthesis experiment for cooperative spectrum sensing. Compare predicted and simulated SNR gain, phase cancellation and receiver noise covariance.">
+<link rel="canonical" href="https://lhadjbenzater.github.io/vds.html">
+<style>:root{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#122c42;background:#f4f7fa;--teal:#006e67;--line:#d7e2e8;--mute:#4e667a;--orange:#af4d14;--mon:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}body{font-variant-numeric:tabular-nums}button,input,select{font:inherit;accent-color:var(--teal);color:inherit;min-width:0}
+button,select,input[type=number]{background:white;border:1px solid #c8d7df;border-radius:7px;padding:7px 12px;font-weight:590;font-size:.88rem;min-height:37px}
+button,select,summary,input[type=range]{cursor:pointer}a{color:var(--teal);text-underline-offset:3px}button:hover,select:hover{background:#edf5f6}.primary,[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}.primary:hover,[aria-pressed=true]:hover{background:#015752}.plain{color:var(--teal);border:0;padding:5px 8px;background:transparent}
+:focus-visible{outline:3px solid #de941f;outline-offset:3px}
+.defs{width:0;height:0;position:absolute}.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.wrap{width:min(94%,1310px);margin:auto}
+.row,button,.brand,nav,h2,.presets,label,.ends,.legend,.legend span,.key,.toggle,header nav a{display:flex;align-items:center;gap:9px}
+.row,.presets,nav{flex-wrap:wrap}.row,label,.ends{justify-content:space-between}button{justify-content:center;gap:7px}
+header{background:white;border-bottom:1px solid var(--line)}header .row{padding:14px 0}
+.brand{color:inherit;font-size:1.35rem;letter-spacing:-.04em;font-weight:780;text-decoration:none}.brand svg,h2 svg{color:var(--teal)}.brand span{font-size:.96rem;letter-spacing:0;font-weight:550;color:var(--mute);border-left:1px solid #c7d7de;margin-left:6px;padding-left:16px}
+nav{gap:22px;font-size:.91rem;font-weight:590}header nav a{text-decoration:none}header nav a:hover{text-decoration:underline}
+.intro{padding:26px 0 18px}h1{font-size:clamp(1.9rem,3.1vw,2.55rem);letter-spacing:-.044em;line-height:1.2}.intro p,.sub{color:var(--mute);margin-top:7px}.presets{margin-bottom:19px;gap:8px}.presets span{color:var(--mute);font-size:.87rem;font-weight:650;margin-right:6px}.presets button{font-size:.855rem;min-height:34px;padding:6px 12px}
+.work{display:grid;grid-template-columns:285px minmax(0,1fr);gap:20px}.card{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #223d5205;padding:20px 24px;min-width:0}h2{font-size:1.15rem;letter-spacing:-.025em}h2 .ico{width:21px;height:21px}h3{font-size:.96rem;font-weight:670}
+aside.card{padding:18px 20px 22px}.group{border-top:1px solid var(--line);padding-top:16px;margin-top:14px}label{font-weight:590;font-size:.9rem;min-height:24px}output{color:var(--teal);font-weight:680;font-size:1rem}input[type=range]{width:100%;margin:5px 0 1px;display:block;height:21px}.ends{font-size:.745rem;color:var(--mute);margin-bottom:13px}aside p{font-size:.84rem;line-height:1.47;color:var(--mute);margin-top:9px}aside select,aside input[type=number]{min-height:33px;padding:4px 7px;width:95px}.sample{display:grid;gap:10px}.sample button{color:var(--teal);margin-top:3px}
+.main{display:flex;flex-direction:column}.numbers,.viz,.covgrid{display:grid;align-items:center}.numbers{grid-template-columns:repeat(3,1fr);margin-top:16px;border-block:1px solid var(--line);padding:18px 0;gap:15px}
+.numbers div+div{border-left:1px solid var(--line);padding-left:clamp(12px,2.4vw,40px)}.numbers span,.legend,.key,.sub{font-size:.865rem;color:var(--mute)}.numbers strong{display:block;font-size:clamp(1.35rem,2.2vw,1.85rem);font-weight:685;letter-spacing:-.04em;line-height:1.3;margin-top:2px}#gain{color:var(--teal)}#measured{color:var(--orange)}
+.viz{grid-template-columns:minmax(0,2.55fr) minmax(175px,1fr);gap:20px;flex:1;padding:22px 0}.curve{min-width:0}.legend{gap:20px;flex-wrap:wrap;font-size:.81rem;margin-left:8px}.legend span{gap:7px}.legend i{width:22px;height:3px;background:#007d75}.legend span:nth-child(2) i{height:10px;width:10px;background:#fff;border:2px solid #c85b18;border-radius:50%}#selected{margin-left:auto;color:#334f64;font-weight:650}#chart svg,#dial svg{display:block;width:100%}#chart svg{cursor:crosshair;touch-action:pan-y}.phase{background:#f5f8fa;border-radius:10px;padding:14px;text-align:center}.phase p{font-size:.82rem;color:var(--mute)}#dial{max-width:212px;margin:auto}
+.takeaway{background:#eaf6f4;padding:14px 18px;border-radius:9px;color:#174c4d;font-size:.925rem}.takeaway strong{color:#005b56}.takeaway p{margin-top:2px}
+.covariance,details{margin-top:20px}.toggle{gap:0;border:1px solid #c8d7df;padding:3px;border-radius:9px}.toggle button{border:none;padding:5px 10px;min-height:30px;font-size:.82rem}.covgrid{grid-template-columns:1fr 1fr 1.08fr;gap:3%;margin-top:22px;align-items:start}.mat{display:grid;gap:3px;margin-top:10px;align-items:stretch;grid-template-columns:22px repeat(var(--n),1fr)}.mat span{font:12px var(--mon);align-self:center;color:var(--mute);text-align:center}.mat button{border:0;min-height:0;padding:0;height:clamp(36px,4.5vw,62px);max-height:calc(290px / var(--n));font:550 clamp(.7rem,1vw,.91rem) var(--mon);border-radius:4px}.mat button[aria-pressed=true]{box-shadow:inset 0 0 0 2px white;outline:2px solid #cc641c;z-index:1}.mat button:hover{box-shadow:inset 0 0 0 2px #e69041}.mat.tight button{font-size:.72rem}.key{margin-top:16px;font-size:.79rem;flex-wrap:wrap}.key i{width:88px;height:10px;border-radius:3px;background:linear-gradient(90deg,#ecf5f6,#006e67)}
+.details{background:#f4f7fa;border-radius:10px;padding:17px 20px;font-size:.875rem}.details p{margin-top:12px;color:#405c70}.details table{font-size:.82rem;text-align:right;border-collapse:collapse;width:100%;margin-top:10px}.details td,.details th{border-bottom:1px solid #d4e1e6;padding:6px 0;font-weight:500}.details th{font-weight:630}.details th:first-child{text-align:left}
+details.card{padding-block:16px;scroll-margin-top:12px}summary{font-weight:660}.methodtext{max-width:910px;padding:2px 0 8px}.methodtext h3{margin-top:1.2rem}.methodtext p{margin-top:.5rem;font-size:.935rem;color:#354e61}footer{font-size:.9rem;color:var(--mute);padding:24px 0 32px}footer nav{font-size:.85rem}
+@media(max-width:1110px){.work{grid-template-columns:254px minmax(0,1fr);gap:14px}.card{padding:16px}.viz{gap:14px}.covgrid{grid-template-columns:1fr 1fr;gap:20px}.details{grid-column:1/-1}.details table{max-width:450px}.numbers span{font-size:.79rem}}
+@media(max-width:940px){.work{grid-template-columns:1fr}.group{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px 26px}.group label:nth-of-type(-n+3){grid-row:1}.group input[type=range]{grid-row:2}.group .ends{grid-row:3}.group p{grid-column:2/-1;margin:0;align-self:center}.sample{align-items:center}.sample button{margin:0}.numbers strong{font-size:1.55rem}.viz{grid-template-columns:minmax(0,2.55fr) 1fr}}
+@media(max-width:740px){.brand span{font-size:.8rem;padding-left:9px;margin-left:1px}header nav{gap:11px}header nav a{font-size:.81rem}header nav .ico{display:none}header .row{padding:10px 0}.intro p{font-size:.93rem}.presets span{display:none}.group{display:block}.sample{display:grid;grid-template-columns:1fr 1fr;gap:9px 20px}.sample button{grid-column:1/-1}.viz{grid-template-columns:1fr}.phase{display:grid;grid-template-columns:145px 1fr;grid-template-rows:1fr 1fr;gap:5px 10px;text-align:left;padding:5px 14px}.phase h3{align-self:end}.phase p{align-self:start}#dial{grid-column:1;grid-row:1/-1;width:100%}.covgrid{grid-template-columns:1fr;gap:18px}.mat button{height:52px}.numbers div+div{padding-left:10px}.numbers{gap:6px}.numbers strong{font-size:1.25rem}.numbers span{display:block;line-height:1.3}.legend{gap:12px;margin:0}.card,aside.card{padding:15px}.main .row{gap:3px}.plain{font-size:.8rem;padding:4px}.takeaway{padding:12px}.work{gap:16px}}
+@media(max-width:540px){header nav a{display:none}.brand{font-size:1.03rem;gap:5px}.brand svg{width:29px}.brand span{font-size:.76rem;max-width:11.7em;line-height:1.2}.primary{font-size:.79rem;min-height:33px;padding:6px 9px}.sample{grid-template-columns:1fr;gap:9px}.intro{padding:18px 0 14px}.presets{gap:6px;margin-bottom:14px}.presets button{font-size:.8rem;padding:5px 9px}.numbers{align-items:stretch;padding:12px 0;margin-top:10px}.numbers div{display:flex;flex-direction:column;justify-content:space-between}.numbers strong{font-size:clamp(.92rem,4.2vw,1.27rem);white-space:nowrap}.numbers span{font-size:.74rem;max-width:88px}.numbers div+div{padding-left:7px}.viz{padding:16px 0}.legend{font-size:.73rem}h2{font-size:1.02rem}.mat.tight button{font-size:.62rem}.phase{grid-template-columns:125px 1fr}.details{padding:12px}.main h2 .ico,.main button .ico{display:none}.key{font-size:.72rem}.key i{width:48px}.mat{gap:2px;grid-template-columns:17px repeat(var(--n),1fr)}}
+@media(max-width:360px){.brand span{max-width:10em}.phase{grid-template-columns:105px 1fr}.mat.tight button{font-size:.54rem}.details{padding:10px}.details table{font-size:.75rem}}
+select{appearance:none;padding-right:24px!important;background-image:linear-gradient(45deg,transparent 50%,#446070 50%),linear-gradient(135deg,#446070 50%,transparent 50%);background-position:calc(100% - 13px) center,calc(100% - 8px) center;background-size:5px 5px;background-repeat:no-repeat}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M4 14v6h16v-6M12 3v12m-5-5 5 5 5-5"/></symbol>
+<symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="tune" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h5m4 0h9"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol>
+<symbol id="dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 7.5h.01M12 12h.01M16.5 16.5h.01M16.5 7.5h.01M7.5 16.5h.01" stroke-width="2.8"/></symbol>
+<symbol id="plot" viewBox="0 0 24 24"><path d="M3 3v18h18M6 6q7 0 9 6t6 4"/></symbol>
+<symbol id="blocks" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
+</defs></svg>
+<header><div class="wrap row">
+<a class="brand" href="https://lhadjbenzater.github.io/#software"><svg width="40" height="34" viewBox="0 0 40 34" aria-hidden="true"><path d="M2 15v4m6-10v16m6-22v28m6-20v12m6-17v22m6-15v8m6-5v2" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>CCSS<span>Telecommunications Lab</span></a>
+<nav><a href="#method" id="read"><svg class="ico"><use href="#book"/></svg>Method</a><button id="csv" class="primary"><svg class="ico"><use href="#save"/></svg>Export CSV</button></nav>
+</div></header>
+<main class="wrap">
+<div class="intro"><h1>VDS Demonstrator</h1>
+<p>When does Virtual Data Synthesis improve the signal-to-noise ratio? Adjust the receiver phases and see what happens to the shared noise.</p></div>
+<div class="presets" role="group" aria-label="Experiment presets"><span>Examples</span>
+<button data-preset="0">Aligned phases</button><button data-preset="1">Phase mismatch</button><button data-preset="2">Two-receiver swap</button><button data-preset="3">Zero-sum gains</button><button data-preset="4">Signal null</button></div>
+<div class="work">
+<aside class="card">
+<div class="row"><h2><svg class="ico"><use href="#tune"/></svg>Experiment</h2><button class="plain" id="reset"><svg class="ico"><use href="#resetIcon"/></svg>Reset</button></div>
+<div class="group">
+<label for="count">Receivers <output for="count" id="nOut"></output></label>
+<input id="count" type="range" min="2" max="8" value="4"><div class="ends"><span>2</span><span>8</span></div>
+<label for="angle">Phase offset <output for="angle" id="angleOut"></output></label>
+<input id="angle" type="range" min="0" max="180" value="60"><div class="ends"><span>0°</span><span>180°</span></div>
+<label for="rho">Noise correlation <output for="rho" id="rOut"></output></label>
+<input id="rho" type="range" min="0" max="100" value="10"><div class="ends"><span>Independent</span><span>Identical</span></div>
+<label for="receiver">Virtual output<select id="receiver"></select></label>
+<p id="recipe"></p></div>
+<div class="group sample">
+<label for="shots">Noise samples<select id="shots"><option value="1000">1,000</option><option value="10000" selected>10,000</option><option value="50000">50,000</option></select></label>
+<label for="seed">Seed <input type="number" id="seed" step="1" min="1" max="999999" value="2027"></label>
+<button id="resample"><svg class="ico"><use href="#dice"/></svg>New noise sample</button></div>
+</aside>
+<section class="card main">
+<div class="row"><h2><svg class="ico"><use href="#plot"/></svg>Signal-to-noise ratio gain</h2><button class="plain" id="svg"><svg class="ico"><use href="#save"/></svg>Save SVG</button></div>
+<div class="numbers" aria-live="polite" aria-atomic="true">
+<div><span>Predicted gain</span><strong id="gain"></strong></div>
+<div><span>Simulated gain</span><strong id="measured"></strong></div>
+<div><span>Signal power retained</span><strong id="power"></strong></div>
+</div>
+<div class="viz">
+<div class="curve">
+<div class="legend"><span><i></i>Theory</span><span><i></i>Simulation</span><span id="selected"></span></div>
+<div id="chart"></div>
+</div>
+<div class="phase"><h3>Signal phasors</h3><div id="dial"></div><p id="phaseCaption"></p></div>
+</div>
+<div class="takeaway"><strong id="verdict"></strong><p id="why"></p></div>
+</section>
+</div>
+<section class="card covariance">
+<div class="row"><h2><svg class="ico"><use href="#blocks"/></svg>Noise covariance</h2>
+<div class="toggle" role="group" aria-label="Covariance source"><button aria-pressed="true" id="output">Virtual outputs</button><button aria-pressed="false" id="input">Physical inputs</button></div>
+</div>
+<p class="sub">Select a cell to compare the same receiver pair in both matrices. Diagonal entries give noise power.</p>
+<div class="covgrid">
+<div><h3>Predicted</h3><div class="mat" id="pred"></div></div>
+<div><h3>Simulated</h3><div class="mat" id="sim"></div></div>
+<div class="details">
+<h3 id="pair"></h3>
+<div id="reading"></div>
+<p id="reuse"></p>
+</div>
+</div>
+<div class="key"><span>0</span><i></i><span>1</span>Real part of covariance · colors clipped to [0, 1]</div>
+</section>
+<details id="method" class="card"><summary>Method and assumptions</summary>
+<div class="methodtext">
+<h3>One signal, several receivers</h3>
+<p>At a single frequency bin, receiver ℓ observes y<sub>ℓ</sub> = g<sub>ℓ</sub>s + w<sub>ℓ</sub>. The source has unit power. Odd receivers have gain 1 and even receivers have gain exp(iθ). Each receiver has unit noise power. All measurements share the same signal and sampling basis.</p>
+<h3>Leave-one-out synthesis</h3>
+<p>Output j averages all inputs except j. For column vectors the mixing matrix is H = (11ᵀ − I)/(L − 1), where 1 is the all-ones vector and L is the receiver count. The virtual signal gain is (Hg)<sub>j</sub>. Its squared magnitude is the fraction of signal power retained. The dial shows the contributing directions and their weighted mean. Coincident vectors overlap.</p>
+<h3>Noise and SNR gain</h3>
+<p>Input covariance is R = (1 − ρ)I + ρ11ᵀ. The virtual covariance HRHᵀ has diagonal v = ρ + (1 − ρ)/(L − 1) and off-diagonal c = ρ + (1 − ρ)(L − 2)/(L − 1)². Relative to input j, the SNR change is 10 log₁₀(|(Hg)<sub>j</sub>|²/v) dB. A null has gain −∞. The chart stops at −24 dB for deep nulls.</p>
+<p>Each seeded trial draws one shared and L independent circular complex Gaussian samples with unit variance, scaled by √ρ and √(1 − ρ) respectively. The empirical covariance averages w<sub>i</sub> w<sub>j</sub>* using the known zero mean. Simulated gain uses the exact signal power ratio multiplied by the measured input-to-output noise power ratio for j. The same noise sample is used at every phase, so the markers are paired estimates. Choose a new seed to see sampling variation.</p>
+<h3>What changes when all outputs are combined?</h3>
+<p>The average of all virtual outputs equals the average of all physical inputs for every sample. Its predicted noise power is [1 + (L − 1)ρ]/L. Treating the virtual outputs as independent would give v/L. The gain here concerns one output. Detection probability and sparse recovery performance require separate experiments.</p>
+<p>The CSV contains a one-degree sweep, complex covariance estimates and all settings. Each covariance row uses the first channel times the conjugate of the second. A null is written as −Inf. The SVG contains the gain curve and current settings.</p>
+</div></details>
+</main>
+<footer class="wrap row"><span>Hadj Abdelkader Benzater</span><nav><a href="https://lhadjbenzater.github.io/ccss.html">Phase study</a><a href="https://lhadjbenzater.github.io/playground.html">Playground</a><a href="https://lhadjbenzater.github.io/#software">All software</a></nav></footer>
+<script>'use strict';
+const VDS=(()=>{
+  const matrix=n=>Array.from({length:n},()=>Array(n).fill(0));
+  function field(n,j,deg){
+    const rad=deg*Math.PI/180;
+    const b=Math.floor(n/2)-(j%2),a=n-1-b;
+    const x=(a+b*Math.cos(rad))/(n-1),y=(b*Math.sin(rad))/(n-1);
+    const p=x*x+y*y;
+    return {a,b,x,y,p:p<1e-25?0:p};
+  }
+  function theory(n,r){
+    const v=r+(1-r)/(n-1), c=r+(1-r)*(n-2)/((n-1)**2);
+    const cov=(d,f)=>matrix(n).map((row,i)=>row.map((_,k)=>i===k?d:f));
+    return {v,c,corr:c/v,mean:(1+(n-1)*r)/n,input:cov(1,r),output:cov(v,c)};
+  }
+  // Independent circular complex normal draws with unit expected squared magnitude.
+  function simulate(n,r,N,seed){
+    let state=seed>>>0;
+    function random(){
+      state=(state+0x6D2B79F5)>>>0;
+      let z=state;
+      z=Math.imul(z^(z>>>15),z|1);
+      z^=z+Math.imul(z^(z>>>7),z|61);
+      return (((z^(z>>>14))>>>0)+.5)/4294967296;
+    }
+    const common=Math.sqrt(r),local=Math.sqrt(1-r);
+    const x=new Float64Array(n),y=new Float64Array(n),u=new Float64Array(n),v=new Float64Array(n);
+    const input=matrix(n),output=matrix(n),inImag=matrix(n),outImag=matrix(n);
+    for(let k=0;k<N;k++){
+      const m=common*Math.sqrt(-Math.log(random())),angle=2*Math.PI*random();
+      const cx=m*Math.cos(angle),cy=m*Math.sin(angle);
+      let tx=0,ty=0;
+      for(let i=0;i<n;i++){
+        const amp=local*Math.sqrt(-Math.log(random())),ang=2*Math.PI*random();
+        x[i]=cx+amp*Math.cos(ang);y[i]=cy+amp*Math.sin(ang);
+        tx+=x[i];ty+=y[i];
+      }
+      for(let i=0;i<n;i++){
+        u[i]=(tx-x[i])/(n-1);v[i]=(ty-y[i])/(n-1);
+        for(let j=0;j<=i;j++){
+          input[i][j]+=x[i]*x[j]+y[i]*y[j];
+          output[i][j]+=u[i]*u[j]+v[i]*v[j];
+          inImag[i][j]+=y[i]*x[j]-x[i]*y[j];
+          outImag[i][j]+=v[i]*u[j]-u[i]*v[j];
+        }
+      }
+    }
+    for(const M of [input,output,inImag,outImag])for(let i=0;i<n;i++)for(let j=0;j<=i;j++){
+      M[i][j]/=N;M[j][i]=(M===input||M===output?1:-1)*M[i][j];
+    }
+    return {input,output,inImag,outImag};
+  }
+  function gain(p,ratio){return p===0?-Infinity:10*Math.log10(p*ratio)}
+  function correlation(M,i,j){return M[i][j]/Math.sqrt(M[i][i]*M[j][j])}
+  return {field,theory,simulate,gain,correlation};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=VDS;
+</script>
+<script>'use strict';
+(()=>{
+const $=id=>document.getElementById(id),set=(id,s)=>$(id).textContent=s;
+const presets=[[4,0,0,0],[4,60,10,0],[2,90,0,0],[4,180,0,0],[3,180,0,0]];
+let kind='output',row=0,col=1,state,noise,key='';
+const signed=x=>!Number.isFinite(x)?'−∞':(x>=.005?'+':x<=-.005?'−':'')+Math.abs(x).toFixed(2);
+const db=x=>signed(x)+' dB';
+const fmt=x=>(Math.abs(x)<.00005?0:x).toFixed(4);
+function calculate(){
+  const n=+$('count').value,r=+$('rho').value/100,t=+$('angle').value,N=+$('shots').value,seed=Math.min(999999,Math.max(1,Math.round(+$('seed').value||1)));
+  if($('receiver').options.length!==n){
+    const old=+$('receiver').value;
+    $('receiver').replaceChildren(...Array.from({length:n},(_,i)=>new Option('V'+(i+1),i)));
+    $('receiver').value=Math.min(n-1,old);
+    if(Math.max(row,col)>=n){row=0;col=1}
+  }
+  const j=+$('receiver').value;
+  const tag=[n,r,N,seed].join(',');
+  if(tag!==key){noise=VDS.simulate(n,r,N,seed);key=tag}
+  const th=VDS.theory(n,r),f=VDS.field(n,j,t);
+  const ratio=noise.input[j][j]/noise.output[j][j];
+  const sweep=Array.from({length:181},(_,d)=>{
+    const p=VDS.field(n,j,d).p;
+    return [d,p,VDS.gain(p,1/th.v),VDS.gain(p,ratio)];
+  });
+  return {n,r,t,N,seed,j,th,f,ratio,sweep,g:sweep[t][2],est:sweep[t][3]};
+}
+function plot(save=false){
+  const {t,sweep,g,n,j,r,N,seed}=state;
+  const small=!save&&$('chart').clientWidth<455,W=small?380:615,H=small?259:288;
+  const L=small?42:50,R=W-17,T=30,B=H-50;
+  const lo=Math.min(...sweep.flatMap(d=>d.slice(2)));
+  const bottom=lo<-12?-24:lo<-6?-12:lo<-3?-6:-3,step=bottom===-24?6:3,top=bottom===-24?12:9;
+  const X=d=>L+(R-L)*d/180,Y=v=>T+(B-T)*(top-Math.max(bottom,v))/(top-bottom);
+  const dot=(x,y,rad,fill,stroke,w)=>'<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>';
+  const line=(x,y,u,v,c,dash='')=>'<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="'+c+'" stroke-width="1.15" stroke-dasharray="'+dash+'"/>';
+  const txt=(x,y,desc,anchor='middle',color='#4e667a')=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="'+anchor+'">'+desc+'</text>';
+  const head=save?75:0;
+  let s='<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SNR gain in decibels versus phase offset. At '+t+' degrees the prediction is '+db(g)+'." viewBox="0 0 '+W+' '+(H+head)+'" font-family="Arial,sans-serif" font-size="'+(small?13:14)+'">';
+  if(save)s+='<rect width="100%" height="100%" fill="white"/><g font-weight="bold" font-size="18">'+txt(16,23,'VDS Demonstrator · SNR gain for V'+(j+1),'start','#122c42')+'</g>'+txt(16,45,'L = '+n+'     ρ = '+r.toFixed(2)+'     θ = '+t+'°     N = '+N+'     Seed = '+seed+'     Predicted gain = '+db(g),'start')+line(16,64,41,64,'#007d75')+txt(48,69,'Theory','start')+dot(133,64,4,'white','#c85b18',2)+txt(146,69,'Simulation','start')+txt(W-18,69,'Telecommunications Lab','end');
+  s+='<g transform="translate(0,'+head+')">'+txt(L,17,'Gain (dB)','start');
+  if(lo< -24)s+=txt(R,17,'Clipped at −24 dB','end');
+  for(let d=0;d<=180;d+=30)s+=line(X(d),T,X(d),B,'#e3ebef')+txt(X(d),B+20,d+'°');
+  for(let a=bottom;a<=top;a+=step)s+=line(L,Y(a),R,Y(a),a?'#dfe8ee':'#8093a1',a?'':'5 3')+txt(L-9,Y(a)+5,a,'end');
+  s+=txt((R+L)/2,H-4,'Phase offset θ')+line(X(t),T,X(t),B,'#425b6a','4 4');
+  s+='<path d="'+sweep.map(([d,p,z])=>(d?'L':'M')+X(d).toFixed(2)+' '+Y(z).toFixed(2)).join(' ')+'" fill="none" stroke="#007d75" stroke-width="3.2" stroke-linejoin="round"/>';
+  for(const [d,p,z,m] of sweep)if(d%15===0)s+=dot(X(d),Y(m),4.1,'#fff','#c85b18',2);
+  s+=dot(X(t),Y(g),7,'#006e67','#fff',2)+dot(X(t),Y(sweep[t][3]),3,'#e67a36','#fff',1);
+  s+='</g></svg>';
+  if(save)return s;
+  $('chart').innerHTML=s;
+  $('chart').onclick=e=>{
+    const box=$('chart').getBoundingClientRect();
+    $('angle').value=Math.round(180*((e.clientX-box.left)*W/box.width-L)/(R-L));render();
+  };
+}
+function phasor(){
+  const {f,t,n}=state,rad=t*Math.PI/180;
+  const x=Math.cos(rad),y=Math.sin(rad);
+  function arrow(u,v,c,width){
+    const dx=77*u,dy=-77*v,l=Math.hypot(dx,dy);
+    if(l<4)return '<circle cx="104" cy="99" r="5" fill="'+c+'"/>';
+    return '<g transform="translate(104,99) rotate('+Math.atan2(dy,dx)*180/Math.PI+')" fill="'+c+'"><path d="M0 0H'+(l-3)+'" stroke="'+c+'" stroke-width="'+width+'"/><path d="M'+l+' 0l-10 -5v10Z"/></g>';
+  }
+  let s='<svg viewBox="0 0 208 201" role="img" aria-label="Mean signal amplitude '+Math.sqrt(f.p).toFixed(3)+'"><circle cx="104" cy="99" r="77" fill="white" stroke="#bcced8"/><circle cx="104" cy="99" r="38.5" fill="none" stroke="#d6e0e6" stroke-dasharray="3 4"/><path d="M18 99h172M104 13v172" stroke="#c1d1dc"/><g font-size="12" text-anchor="middle" fill="#63788a"><text x="104" y="13">+i</text><text x="104" y="197">−i</text><text x="198" y="103">1</text><text x="10" y="103">−1</text></g>';
+  if(f.a&&f.b)s+='<path d="M181 99L'+(104+77*x)+' '+(99-77*y)+'" stroke="#8ca3b5" stroke-dasharray="3 3" fill="none"/>';
+  if(f.a)s+=arrow(1,0,'#526f9d',2.5);
+  if(f.b)s+=arrow(x,y,'#c85b18',2.5);
+  s+=arrow(f.x,f.y,'#007d75',4.5)+'</svg>';
+  $('dial').innerHTML=s;
+  const parts=[];if(f.a)parts.push(f.a+' × 0°');if(f.b)parts.push(f.b+' × '+t+'°');
+  set('phaseCaption',(!t?(n-1)+' × 0°':parts.join(' and '))+'. Mean amplitude '+Math.sqrt(f.p).toFixed(3)+' (teal).');
+}
+function covariances(){
+  const {n,th,r}=state,out=kind==='output',prefix=out?'V':'R';
+  const A=th[kind],M=noise[kind];
+  const name=i=>prefix+(i+1);
+  for(const k of ['output','input'])$(k).setAttribute('aria-pressed',kind===k);
+  const matrix=(id,arr)=>{
+    const box=$(id);
+    box.style.setProperty('--n',n);box.classList.toggle('tight',n>=7);
+    box.replaceChildren(document.createElement('span'));
+    const label=i=>{const el=document.createElement('span');el.textContent=name(i);box.append(el)};
+    arr.forEach((_,i)=>label(i));
+    arr.forEach((line,i)=>{
+      label(i);
+      line.forEach((a,j)=>{
+        const el=document.createElement('button'),w=Math.max(0,Math.min(1,a));
+        el.style.backgroundColor='rgb('+[236*(1-w),245-135*w,246-143*w].map(Math.round).join(',')+')';
+        el.style.color=w>.60?'#fff':'#102c40';
+        el.textContent=(Math.abs(a)<.005?0:a).toFixed(2);
+        if(n>=7)el.textContent=el.textContent.replace(/^(-?)0\./,'$1.');
+        el.setAttribute('aria-pressed',row===i&&col===j);
+        el.title=(id==='pred'?'Predicted':'Simulated')+' '+name(i)+' × '+name(j)+' = '+fmt(a);
+        el.setAttribute('aria-label',el.title);
+        el.onclick=()=>{
+          row=i;col=j;covariances();
+          $(id).querySelector('[aria-pressed=true]').focus({preventScroll:true});
+        };
+        box.append(el);
+      });
+    });
+  };
+  matrix('pred',A);matrix('sim',M);
+  set('pair',name(row)+' × '+name(col)+(row===col?' · noise power':' · shared noise'));
+  const tableRow=(str,a,b)=>'<tr><th scope="row">'+str+'</th><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td></tr>';
+  $('reading').innerHTML='<table><thead><tr><th></th><th>Theory</th><th>Simulation</th></tr></thead><tbody>'+
+    tableRow('Re(cov)',A[row][col],M[row][col])+tableRow('Im(cov)',0,noise[out?'outImag':'inImag'][row][col])+
+    tableRow('Re(corr)',VDS.correlation(A,row,col),VDS.correlation(M,row,col))+'</tbody></table>';
+  let s=out?(n===2?'The two outputs exchange the original inputs.':'Any two different outputs share '+(n-2)+' of their '+(n-1)+' inputs.'):'The physical inputs have unit noise power and pairwise correlation '+r.toFixed(2)+'.';
+  if(out)s+=' Averaging all outputs gives noise power '+fmt(th.mean)+(th.corr>0?'. Assuming independence would give '+fmt(th.v/n)+'.':', equal to the independent estimate.');
+  else s+=' The average has noise power '+fmt(th.mean)+'. This is unchanged by synthesis.';
+  set('reuse',s);
+}
+function render(){
+  state=calculate();
+  const {n,t,r,j,f,th,g,est}=state;
+  set('nOut',n);set('rOut',r.toFixed(2));set('angleOut',t+'°');
+  $('angle').setAttribute('aria-valuetext',t+' degrees');$('rho').setAttribute('aria-valuetext',r.toFixed(2));
+  set('recipe','V'+(j+1)+(n===2?' copies R'+(2-j)+'.':' averages all inputs except R'+(j+1)+'.')+' Even-numbered receivers rotate by '+t+'°.');
+  document.querySelectorAll('[data-preset]').forEach((b,i)=>b.setAttribute('aria-pressed',presets[i].join() ===[n,t,Math.round(r*100),j].join()));
+  set('gain',db(g));set('measured',db(est));set('power',+(100*f.p).toFixed(2)+'%');set('selected','θ = '+t+'°');
+  const title=n===2?'Two receivers only swap places.':!f.p?'The contributing signals cancel.':n%2===0&&t===180?'The full set of receiver gains sums to zero.':Math.abs(g)<.005?'Signal and noise scale together.':g>0?'Noise falls faster than signal power.':'Phase mismatch costs more signal than averaging saves in noise.';
+  let desc='V'+(j+1)+' retains '+(f.p*100).toFixed(1)+'% of the signal power and '+(th.v*100).toFixed(1)+'% of the noise power of R'+(j+1)+'. ';
+  if(n===2)desc='Each output equals the other input. Any small simulated change comes from comparing two finite noise samples.';
+  else if(!f.p)desc='Equal numbers of opposite phasors leave zero signal in V'+(j+1)+'. Its noise power is still '+fmt(th.v)+'.';
+  else if(n%2===0&&t===180)desc+='Excluding one input leaves its negative divided by '+(n-1)+'.';
+  else if(r===1)desc+='All receivers share the same noise, so averaging cannot reduce it.';
+  else desc+='The predicted correlation between different virtual outputs is '+th.corr.toFixed(3)+'.';
+  set('verdict',title);set('why',desc);
+  plot();phasor();covariances();
+}
+function preset(i){
+  const [n,t,r,j]=presets[i];$('count').value=n;$('angle').value=t;$('rho').value=r;$('receiver').value=j;
+  kind='output';row=0;col=1;render();
+}
+for(const id of ['count','angle','rho'])$(id).oninput=render;
+for(const id of ['receiver','shots'])$(id).onchange=render;
+$('seed').onchange=()=>{render();$('seed').value=state.seed};
+$('reset').onclick=()=>{$('shots').value=10000;$('seed').value=2027;preset(1)};
+document.querySelectorAll('[data-preset]').forEach((b,i)=>b.onclick=()=>preset(i));
+$('resample').onclick=()=>{$('seed').value=state.seed%999999+1;render()};
+for(const k of ['input','output'])$(k).onclick=()=>{kind=k;covariances()};
+function download(content,type,ext){
+  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));
+  a.href=url;a.download='VDS_L'+state.n+'_V'+(state.j+1)+'_phase'+state.t+'_seed'+state.seed+'.'+ext;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function csv(){
+  const {n,j,r,t,N,seed,sweep,th}=state;
+  const rows=['record,L,output_index,rho,selected_deg,samples,seed,phase_deg,power_ratio,theory_dB,simulated_dB,i,j,theory_cov_real,sim_cov_real,sim_cov_imag,theory_corr_real,sim_corr_real'];
+  const config=[n,j+1,r,t,N,seed];
+  for(const data of sweep)rows.push(['sweep',...config,...data.map(x=>Number.isFinite(x)?x:'-Inf'),'','','','','','',''].join(','));
+  for(const k of ['input','output'])for(let i=0;i<n;i++)for(let h=0;h<n;h++){
+    rows.push([k,...config,'','','','',i+1,h+1,th[k][i][h],noise[k][i][h],noise[k==='input'?'inImag':'outImag'][i][h],VDS.correlation(th[k],i,h),VDS.correlation(noise[k],i,h)].join(','));
+  }
+  return rows.join('\r\n')+'\r\n';
+}
+$('csv').onclick=()=>download(csv(),'text/csv;charset=utf-8','csv');
+$('svg').onclick=()=>download(plot(true),'image/svg+xml;charset=utf-8','svg');
+$('read').onclick=()=>{$('method').open=true};
+if(location.hash==='#method')$('method').open=true;
+window.addEventListener('resize',()=>plot());
+render();
+})();
+</script>
+</body></html>
