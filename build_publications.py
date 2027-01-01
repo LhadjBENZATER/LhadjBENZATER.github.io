@@ -171,7 +171,7 @@ corrections={}
 fallback=[]
 
 # Paper ID → repository, MATLAB entry point, archived release and software DOI.
-mrmp_simulator = 'https://mrmp-interactive-simulator.poisedlinen512.chatgpt.site/'
+mrmp_simulator = root + 'mrmp.html'
 ccss_benchmark = 'https://zenodo.org/records/25846617'
 matlab_demos = {
     'p02': ('https://github.com/LhadjBENZATER/Cooperative-Compressed-Spectrum-Sensing', 'demo_ccss', 'v1.1.0', '10.5281/zenodo.24430035'),
@@ -347,6 +347,8 @@ change('edit.html','<main>','<main><p><a class="link" href="papers/files.html">A
 # The playground is self-contained so the same file also works offline.
 shutil.copyfile(src / 'playground.html', out / 'playground.html')
 shutil.copyfile(src / 'vds.html', out / 'vds.html')
+shutil.copyfile(src / 'mrmp.html', out / 'mrmp.html')
+shutil.copyfile(src / 'benchmark.html', out / 'benchmark.html')
 shutil.copyfile(src / 'lna.html', out / 'lna.html')
 # List the labs and the supporting dataset together in Software.
 resources = f"""<div class="ccss-resources">
@@ -366,13 +368,13 @@ resources = f"""<div class="ccss-resources">
 <div class="soft-label">Interactive demo</div>
 <h3><a href="{mrmp_simulator}">MRMP Interactive Simulator</a></h3>
 <p>Follow each iteration of MRMP on a single test frame. Inspect the selected bins and residuals, then compare recovery with and without virtual data synthesis.</p>
-<div class="soft-links"><a href="{mrmp_simulator}">Launch simulator</a><a href="papers/p11.html">Read the MRMP paper</a></div>
+<div class="soft-links"><a href="{mrmp_simulator}">Launch simulator</a><a href="mrmp.html" download="MRMP_Interactive_Simulator.html">Save offline copy</a><a href="papers/p11.html">Read the MRMP paper</a></div>
 </article>
 <article id="ccss-benchmark">
 <div class="soft-label">Synthetic dataset · v0.1.0</div>
-<h3><a href="{ccss_benchmark}">CCSS-Benchmark</a></h3>
-<p>Compare OMP, SOMP and MRMP across nine receiver conditions using 200 held-out trials. The archive includes MATLAB and Python readers, calibration data and an offline results explorer.</p>
-<div class="soft-links"><a href="{ccss_benchmark}">View dataset on Zenodo</a><a href="{ccss_benchmark}/files/CCSS-Benchmark_v0.1.0.zip?download=1">Download ZIP (48.8 MB)</a></div>
+<h3><a href="benchmark.html">CCSS-Benchmark</a></h3>
+<p>Compare OMP, SOMP and MRMP across nine receiver conditions using 200 held-out trials. Explore recovery rates and false alarms online, or download the data and MATLAB and Python readers.</p>
+<div class="soft-links"><a href="benchmark.html">Explore results</a><a href="benchmark.html" download="CCSS-Benchmark.html">Save offline copy</a><a href="{ccss_benchmark}">Zenodo record</a><a href="{ccss_benchmark}/files/CCSS-Benchmark_v0.1.0.zip?download=1">Download ZIP (48.8 MB)</a></div>
 </article>
 <article id="lna-design">
 <div class="soft-label">Interactive RF design</div>
