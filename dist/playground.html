@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compressed Sensing Playground | Hadj Abdelkader Benzater</title>
+<meta name="description" content="Explore sparse spectrum recovery with OMP, SOMP, CoSaMP, SP and MRMP. Compare original and synthesized measurements in reproducible Monte Carlo experiments.">
+<link rel="canonical" href="https://lhadjbenzater.github.io/playground.html">
+<style>:root{font:16px/1.48 system-ui,-apple-system,"Segoe UI",sans-serif;color:#122c42;background:#f4f7fa;--teal:#006e67;--border:#d9e3e9;--muted:#52697d;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}button,select,input{color:inherit;font:inherit;accent-color:var(--teal)}body{font-variant-numeric:tabular-nums}button,select,summary{cursor:pointer}a{color:var(--teal);text-underline-offset:3px}button,select,input[type=number]{min-height:38px;border-radius:7px;background:#fff;border:1px solid #cddae2;font-weight:590;font-size:.9rem;padding:7px 13px}
+button,h2,.brand,.check,.flex,.row,.switch{display:flex;align-items:center;gap:10px}button{justify-content:center;gap:7px}button:hover,select:hover{background-color:#edf5f6}button:disabled{opacity:.53;cursor:default}.primary,.primary:hover{background:var(--teal);color:white;border-color:var(--teal)}.primary:hover{background:#005b56}.plain{border-color:transparent;background-color:transparent}.defs{position:absolute;width:0;height:0}.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}.row{justify-content:space-between;flex-wrap:wrap}
+[hidden]{display:none!important}:focus-visible{outline:3px solid #de941f;outline-offset:3px}.wrap{width:min(94%,1340px);margin:auto}header{background:#fff;border-bottom:1px solid var(--border)}nav{min-height:65px}.brand{font-size:1.27rem;font-weight:730;color:#112c43;text-decoration:none}.brand svg,h2 svg{color:var(--teal)}.brand span{border-left:1px solid #ccdae2;padding-left:15px;margin-left:4px;color:var(--muted);font-size:.95rem;font-weight:520}.exports{position:relative}.caret{width:7px;height:7px;margin:-3px 2px 0 5px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.6px 1.6px 0}#menu{position:absolute;right:0;top:calc(100% + 7px);z-index:5;width:220px;padding:6px;background:white;box-shadow:0 10px 35px #0c2a4124;border-radius:11px;border:1px solid var(--border)}#menu button{justify-content:flex-start;border:none;width:100%}
+.intro{margin:26px 0 22px;gap:16px}h1{font-size:clamp(1.87rem,3.1vw,2.45rem);letter-spacing:-.05em;line-height:1.18}p{color:var(--muted)}.intro p{margin-top:6px}.switch{padding:4px;border-radius:10px;background:#e3ebf1;gap:3px}.switch button{color:#466074;border:none;background:transparent;padding:9px 15px}.switch button[aria-pressed=true]{color:#006a64;background:white;box-shadow:0 1px 5px #28465e21}
+.layout{display:grid;grid-template-columns:clamp(275px,23vw,318px) minmax(0,1fr);align-items:start;gap:20px}.panel{min-width:0;border:1px solid var(--border);border-radius:14px;background:#fff;box-shadow:0 2px 5px #14365104}aside{padding:18px 22px 22px}h2{font-size:1.17rem;letter-spacing:-.025em;line-height:1.32}.reset{margin-right:-8px;min-height:32px;padding:4px 8px;font-size:.87rem;color:var(--teal)}
+#sliders{padding:0 0 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:19px;margin-top:19px}.param label,.vbox label,.seed label{font-size:.91rem;font-weight:590}.param em{font-family:Georgia,serif;color:#587285;margin-left:6px;font-size:1.02rem}.param output{color:var(--teal);font:600 .89rem var(--mono);background:#e9f5f3;padding:4px 8px;border-radius:5px}.param.disabled{opacity:.55}input[type=range]{width:100%;appearance:none;background:transparent;display:block;margin:5px 0 0;height:18px;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:8px;background:linear-gradient(to right,#09847b var(--pos),#e2e9ee var(--pos))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border:2.5px solid #007e76;background:white;border-radius:50%;margin-top:-5px;box-shadow:0 1px 3px #0b3c5850}
+input[type=range]::-moz-range-track{height:5px;border-radius:8px;background:linear-gradient(to right,#09847b var(--pos),#e2e9ee var(--pos))}input[type=range]::-moz-range-thumb{width:11px;height:11px;border:2px solid #007e76;background:white;border-radius:50%}
+.vbox{padding:19px 0 16px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}.vbox p,.results p{font-size:.86rem;line-height:1.5;margin-top:10px}.vbox button{border:none;border-radius:40px;min-height:23px;padding:3px;width:41px;background:#8192a3;justify-content:flex-start}.vbox button i{width:17px;height:17px;border-radius:100%;background:white}.vbox button[aria-checked=true]{background:#007a71;justify-content:flex-end}.seed{padding-top:15px}.seed .flex{margin-top:8px}.seed input{flex:1;width:100%;min-width:0;font:500 .92rem var(--mono)}.seed button{color:var(--teal)}
+.work{display:grid;gap:18px;min-width:0}.graph,.results{padding:20px 24px}.graph{padding-bottom:16px}.results{padding-bottom:17px}select{appearance:none;padding:6px 30px 6px 12px;background-image:url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23425d6b' stroke-width='1.8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}.check{font-size:.89rem;gap:5px;color:#42596e;cursor:pointer}.check input{height:16px;width:16px}.line2{margin-top:12px}#legend,#inspector,#summary,.key{display:flex;align-items:center;flex-wrap:wrap}#legend{gap:7px 22px;margin:14px 0 2px;font-size:.855rem;color:#354f64}.key{gap:7px}.key i{display:block;height:10px;width:10px;border-radius:50%;background:var(--color)}.key i.ring{border:2px solid var(--color);background:white}.key i.square{border-radius:1px}.key i.area{width:18px;height:10px;border-top:2px solid #849eb9;border-radius:0}
+#chart{height:clamp(233px,29vh,315px);margin-top:4px;touch-action:pan-y;position:relative}#chart svg{display:block;width:100%;height:100%}#chart[role=slider]{cursor:crosshair}
+#inspector{border-radius:7px;background:#f1f5f8;padding:9px 12px;gap:3px 18px;color:#364e65;font: .84rem/1.45 var(--mono)}#inspector b{color:#17354c}#summary{font-size:.89rem;gap:5px 20px;margin-top:11px;color:var(--muted)}.teal{color:var(--teal)}.warn{color:#b24c19}#caption,#progress{font-size:.86rem;color:var(--muted)}
+table{font-size:.9rem;border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}th,td{padding:8px 12px;border-bottom:1px solid #e6edf1}td{font-family:var(--mono);font-size:.88rem}th{font-weight:550;color:var(--muted)}th:first-child,td:first-child{text-align:left}.scroller{overflow:auto;margin:8px -10px 0}td button{font-family:system-ui;font-size:.89rem;min-height:0;padding:0;background:none;border:none;line-height:1.65;font-weight:620}td button:hover{background:none;text-decoration:underline}tbody tr{cursor:pointer}tbody tr:hover{background:#f5f8fa}tr.chosen{background:#e7f6f2;color:#005f59}tr.chosen td:first-child{box-shadow:inset 3px 0 #00837b}.meter{display:inline-block;background:#dae6eb;width:clamp(38px,6vw,100px);height:6px;border-radius:9px;overflow:hidden;text-align:left;margin-right:10px;vertical-align:middle}.meter i{display:block;background:#168b80;height:100%}
+footer{font-size:.89rem;padding:22px 0 30px;color:#4f667a}footer .flex{gap:18px;flex-wrap:wrap}dialog{width:min(640px,94%);max-height:88vh;padding:15px 25px 24px;color:inherit;border:0;border-radius:15px;line-height:1.55}dialog::backdrop{background:#10263799}dialog .row{position:sticky;top:-15px;background:white;padding:12px 0;border-bottom:1px solid var(--border)}dialog p,details,li{margin:12px 0 0}dialog h3{margin:20px 0 0}li{color:#344c5f}pre{white-space:pre-wrap;font-size:.85rem}#notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#102d43;color:white;border-radius:10px;box-shadow:0 3px 20px #18354f29;padding:12px 19px;max-width:92vw;word-break:break-word;z-index:10}
+@media(max-width:1050px){.wrap{width:95%}.layout{gap:14px;grid-template-columns:258px minmax(0,1fr)}aside,.graph,.results{padding:16px}.meter{width:40px}.intro{margin:20px 0 18px}.intro p{font-size:.93rem}th,td{padding:8px}#legend{gap:6px 15px}}
+@media(max-width:840px){.layout{grid-template-columns:100%}#sliders{grid-template-columns:1fr 1fr 1fr;gap:14px 25px;margin-top:10px;padding-bottom:12px}aside{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}aside>.row,#sliders{grid-column:1/-1}.vbox,.seed{border:0;border-top:1px solid var(--border);padding:12px 0 0}.vbox p{margin-top:5px}.seed .flex{margin-top:4px}.meter{width:64px}}
+@media(max-width:640px){.wrap{width:94%}.brand span{display:none}nav{min-height:57px}.brand{font-size:1.05rem;gap:5px}.brand svg{width:32px}nav .flex{gap:4px}nav button{padding:6px 9px;font-size:.85rem}#explain svg{display:none}.intro{margin:17px 0 14px;gap:13px}.intro h1{font-size:clamp(1.5rem,6vw,1.9rem)}.switch,.switch button{flex:1}.switch button{white-space:nowrap;padding:8px;min-height:33px;font-size:.85rem}#sliders{grid-template-columns:1fr 1fr;gap:10px 18px}.param .row{gap:3px}.param em{display:none}.param label,.seed label,.vbox label{font-size:.84rem}.param output{font-size:.79rem;padding:3px 4px}.param input{margin-top:2px}.vbox label{max-width:92px;line-height:1.25}.vbox .row{gap:2px}.vbox p{font-size:.8rem}.seed button{font-size:0;gap:0;padding:7px}.seed input{padding:7px 4px;font-size:.83rem}aside,.graph,.results{padding:13px}.seed .flex{gap:5px}.graph h2{font-size:1.07rem}#singleBar .flex{justify-content:space-between;width:100%}#legend{font-size:.8rem;gap:5px 12px}.scroller{margin:8px -6px 0}th,td{padding:8px 4px;font-size:.79rem}td button{font-size:.82rem}.meter{display:none}#inspector{font-size:.8rem;gap:5px 10px}#summary{gap:4px 10px}footer .flex{gap:9px 14px}#progress{font-size:.8rem}#chart{height:230px}#notice{width:max-content}}
+@media(max-width:380px){#sliders{gap:8px}.param label{font-size:.79rem}aside{column-gap:10px}.vbox label{width:85px}.seed input{font-size:.77rem}.switch button{font-size:.8rem}.scroller{margin-inline:-9px}th,td{font-size:.76rem;padding:8px 3px}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M4 14v6h16v-6M12 3v12m-5-5 5 5 5-5"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="mix" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 7.5h.01M12 12h.01M16.5 16.5h.01M7.5 16.5h.01M16.5 7.5h.01" stroke-width="2.8"/></symbol>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M2 12h4l3-9 5 18 3-9h5"/></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16V7m5 13V14" stroke-width="2.7"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M2 6h5m4 0h11M2 12h12m4 0h4M2 18h4m4 0h12"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+</defs></svg>
+<header><nav class="wrap row">
+<a class="brand" href="https://lhadjbenzater.github.io/#software"><svg width="40" height="34" viewBox="0 0 40 34" aria-hidden="true"><path d="M2 15v4m6-10v16m6-22v28m6-20v12m6-17v22m6-15v8m6-5v2" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>CCSS<span>Signal processing lab</span></a>
+<div class="flex"><button id="explain" class="plain"><svg class="ico"><use href="#book"/></svg>Methods</button>
+<div class="exports"><button id="exp" class="primary" aria-expanded="false" aria-controls="menu"><svg class="ico"><use href="#save"/></svg>Export<i class="caret"></i></button>
+<div id="menu" hidden><button id="csv">Results · CSV</button><button id="svgfile">Vector figure · SVG</button><button id="pngfile">High-resolution PNG</button><button id="copy">Copy experiment link</button><button id="offline">Save offline HTML</button></div></div></div>
+</nav></header>
+<main class="wrap">
+<div class="intro row"><div><h1>Compressed Sensing Playground</h1><p>Compare five recovery algorithms on the same sparse signal and noise realization.</p></div>
+<div class="switch" aria-label="Experiment view"><button id="single" aria-pressed="true"><svg class="ico"><use href="#wave"/></svg>Single frame</button><button id="many" aria-pressed="false"><svg class="ico"><use href="#bars"/></svg>Monte Carlo</button></div></div>
+<div class="layout">
+<aside class="panel">
+<div class="row"><h2><svg class="ico"><use href="#gear"/></svg>Signal model</h2><button class="plain reset" id="clear"><svg class="ico"><use href="#reset"/></svg>Reset</button></div>
+<div id="sliders"></div>
+<div class="vbox"><div class="row"><label for="vds">Virtual data synthesis</label><button role="switch" aria-checked="false" id="vds" aria-label="Virtual data synthesis"><i></i></button></div>
+<p id="vnote"></p></div>
+<div class="seed"><label for="seed">Random seed</label><div class="flex"><input id="seed" type="number" min="0" step="1" max="4294967295" value="2250"><button id="shuffle" title="Generate another seed" aria-label="Generate another seed"><svg class="ico"><use href="#mix"/></svg>New</button></div></div>
+</aside>
+<div class="work">
+<section class="panel graph">
+<div id="singleBar" class="row"><h2>Spectrum reconstruction</h2><div class="flex"><select id="algo" aria-label="Reconstruction method"></select><label class="check"><input type="checkbox" id="proxy" checked> Correlation</label></div></div>
+<div id="manyBar" hidden><div class="row"><h2>Monte Carlo comparison</h2><div class="flex"><select aria-label="Number of trials" id="trials"><option value="25">25 trials</option><option value="50" selected>50 trials</option><option value="100">100 trials</option><option value="250">250 trials</option><option value="500">500 trials</option><option value="1000">1,000 trials</option></select><button class="primary" id="run">Run trials</button></div></div>
+<div class="row line2"><select id="metric" aria-label="Metric to plot"><option value="f1">F1 score</option><option value="pd">Detection probability</option><option value="pfa">False-alarm probability</option><option value="nmse">Mean NMSE</option><option value="exact">Exact recovery rate</option></select><span id="progress" role="status"></span></div></div>
+<div id="legend"></div><div id="chart"></div>
+<div id="inspector" aria-live="polite"></div>
+<div id="summary"></div>
+</section>
+<section class="panel results"><div class="row"><h2>Algorithm comparison</h2><span id="caption"></span></div>
+<div class="scroller"><table><thead><tr><th>Method</th><th title="Bin detection probability">P<sub>d</sub></th><th title="False positives per unoccupied bin">P<sub>fa</sub></th><th>NMSE</th><th>F1 score</th><th id="last">Hits</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p id="hint"></p></section>
+</div>
+</div>
+<noscript>Enable JavaScript to run the solvers locally.</noscript>
+<footer class="row"><span>Hadj Abdelkader Benzater · CCSS</span><div class="flex"><a href="https://lhadjbenzater.github.io/#software">Research website</a><a href="https://mrmp-interactive-simulator.poisedlinen512.chatgpt.site/">MRMP simulator</a><a href="https://zenodo.org/records/25846617">Benchmark</a></div></footer>
+</main>
+<dialog id="help"><div class="row"><h2>Experiment methods</h2><button id="close">Close</button></div>
+<p>Start with the single frame. Switch virtual data synthesis (VDS) on and off, keeping the random seed fixed. Try a 180° phase offset, then run a paired Monte Carlo comparison to see how often the effect recurs.</p>
+<h3>Signal and measurements</h3>
+<p>Each trial draws K of N occupied bins with unit magnitudes and random phases. The L receivers share a real M × N Gaussian dictionary with unit-norm columns. Even-numbered receivers (2, 4, …) have the displayed phase offset. The spectrum X is complex. In Y = AX + W, independent circular complex Gaussian noise has expected power ‖AX‖²<sub>F</sub> / (ML · 10<sup>SNR/10</sup>) per sample. SNR is nominal before mixing.</p>
+<p>Leave-one-out VDS replaces each receiver by the mean of the others. The outputs reuse data. With two receivers VDS swaps them. All algorithms know K. We require M &gt; 3K to keep CoSaMP’s largest restricted system overdetermined. Bin numbers start at zero.</p>
+<h3>How the methods select support</h3>
+<ul><li><b>OMP</b> uses the first input only. With VDS, this is the average of receivers 2 through L.</li>
+<li><b>SOMP</b> adds the bin with the largest summed squared correlation across inputs, then refits.</li>
+<li><b>CoSaMP</b> uses the multivector extension. Merge 2K correlation candidates with the support, fit, then keep the K strongest rows. Stop on a repeated candidate and support pair or the iteration limit.</li>
+<li><b>SP</b> starts with the K strongest correlations. It merges K new candidates, prunes by row energy, refits and keeps only residual improvements. SP and CoSaMP run at most min(2K + 1, 25) iterations.</li>
+<li><b>MRMP</b> pools max(1, round(0.65K)) normalized correlation entries, admits scores above 0.70 and prunes per input. It stops at a union of at least K bins or K iterations. The final top K use row energy. We divide by max(column peak, machine epsilon). Equal peaks favor earlier input columns, then lower bin numbers. The original toolbox adds epsilon to the peak, so floating-point ties can yield different supports.</li></ul>
+<p>All solvers may stop early for a negligible residual. Fixed-size masks use lower bin numbers to fill zero ties. Multiple-input fits use two-pass QR on the restricted dictionary.</p>
+<h3>Reading the figure and scores</h3>
+<p>After support selection, every method refits coefficients on the original Y across all receivers for a common reconstruction test. Amplitudes are row RMS values. The optional correlation trace shows the row RMS of Aᴴ times the chosen input, using one input for OMP. It is an initial proxy, independent of the final least-squares refit.</p>
+<p>Bin P<sub>d</sub> = TP/K, bin P<sub>fa</sub> = FP/(N − K), F1 = 2TP/(2TP + FP + FN). F1 equals P<sub>d</sub> because both masks contain K bins. False alarms refer to empty bins in active frames. Exact recovery requires all K bins. NMSE = ‖X̂ − X‖²<sub>F</sub> / ‖X‖²<sub>F</sub> is a linear power ratio. Lower NMSE and P<sub>fa</sub> are better.</p>
+<h3>Reproducibility</h3>
+<p>Monte Carlo runs use paired draws for the two input modes. The seed fixes a sequence of new signals, dictionaries and noise. Trial zero matches the single frame. Trial seeds advance by 2654435769 modulo 2³². The CSV includes each seed, configuration and support. Error bars show one standard error of each mean. The difference uses the standard error of paired changes.</p>
+<p>The initial frame was chosen to illustrate a missed bin and a false detection. These synthetic draws are separate from the published CCSS-Benchmark test set. Use multiple trials before drawing conclusions.</p>
+<p>Version 1.0 · <a href="https://doi.org/10.23919/EUSIPCO63237.2025.11226247">MRMP paper</a> · <a href="https://zenodo.org/records/25845846">CCSS-Toolbox</a></p>
+<details><summary>Software credits and MIT notices</summary><pre>MIT License
+
+Copyright (c) 2026 Hadj Abdelkader Benzater
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+MIT License
+
+Copyright (c) 2025 LhadjBENZATER
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<script id="core">'use strict';
+/* MMV solver conventions from H. A. Benzater's CCSS-Toolbox v0.1.0.
+   See the full MIT notices in the Methods section. */
+const methods=['OMP','SOMP','CoSaMP','SP','MRMP'];
+const range=n=>Array.from({length:n},(_,i)=>i), vec=n=>new Float64Array(n);
+const energy=x=>{let a=0;for(let i=0;i<x.length;i++)a+=x[i]*x[i];return a};
+const sortIdx=a=>range(a.length).sort((i,j)=>a[j]-a[i]||i-j);
+const unique=a=>[...new Set(a)].sort((x,y)=>x-y);
+const eqSet=(a,b)=>a.length===b.length&&a.every((j,i)=>b[i]===j);
+function generator(seed){
+ let state=seed>>>0;
+ function uniform(){
+  state=(state+0x6d2b79f5)>>>0;let x=state;
+  x=Math.imul(x^(x>>>15),x|1);x^=x+Math.imul(x^(x>>>7),x|61);
+  return (((x^(x>>>14))>>>0)+0.5)/4294967296;
+ }
+ let spare=null;
+ function gaussian(){
+  if(spare!==null){const b=spare;spare=null;return b}
+  const r=Math.sqrt(-2*Math.log(uniform())),a=2*Math.PI*uniform();spare=r*Math.sin(a);return r*Math.cos(a)
+ }
+ return {uniform,gaussian};
+}
+function sample({N,M,K,L,snr,seed,phase},trial=0,clean=false){
+ // Distinct streams keep latent coefficients and dictionary unchanged on a phase change.
+ const key=(seed+Math.imul(0x9e3779b9,trial))>>>0;
+ const s=generator(key),g=generator(key^0xcf1bbcdc),w=generator(key^0x7b562fe3);
+ const bins=range(N),X=vec(N*2*L),truth=[];
+ for(let i=0;i<K;i++){
+  const j=i+Math.floor((N-i)*s.uniform());[bins[i],bins[j]]=[bins[j],bins[i]];
+  const b=bins[i],arg=2*Math.PI*s.uniform();truth.push(b);
+  for(let l=0;l<L;l++){
+   const theta=arg+(l%2)*phase*Math.PI/180,t=2*(b*L+l);X[t]=Math.cos(theta);X[t+1]=Math.sin(theta)
+  }
+ }
+ truth.sort((a,b)=>a-b);
+ const A=range(N).map(()=>{const c=vec(M);for(let i=0;i<M;i++)c[i]=g.gaussian();const d=Math.sqrt(energy(c));for(let i=0;i<M;i++)c[i]/=d;return c});
+ const D=2*L,Y=vec(M*D);
+ for(const j of truth)for(let i=0;i<M;i++)for(let u=0;u<D;u++)Y[i*D+u]+=A[j][i]*X[j*D+u];
+ const sigma=clean?0:Math.sqrt(energy(Y)/(2*M*L))*10**(-snr/20);
+ for(let l=0;l<L;l++)for(let i=0;i<M;i++){const k=i*D+2*l;Y[k]+=sigma*w.gaussian();Y[k+1]+=sigma*w.gaussian()}
+ return {A,X,Y,truth,key};
+}
+function mix(Y,L){
+ if(L<2)throw Error('VDS needs at least two receivers.');
+ const Z=vec(Y.length);
+ for(let i=0;i<Y.length;i+=2*L)for(let z=0;z<2;z++){
+  let sum=0;for(let l=0;l<L;l++)sum+=Y[i+2*l+z];
+  for(let l=0;l<L;l++){const k=i+2*l+z;Z[k]=(sum-Y[k])/(L-1)}
+ }
+ return Z;
+}
+function corr(A,R,D){
+ const N=A.length,M=A[0].length,z=vec(D),E=vec(N),C=vec(D/2*N);
+ for(let j=0;j<N;j++){
+  z.fill(0);const col=A[j];
+  for(let i=0;i<M;i++){const a=col[i];for(let u=0;u<D;u++)z[u]+=a*R[i*D+u]}
+  for(let u=0;u<D;u+=2){const e=z[u]*z[u]+z[u+1]*z[u+1];C[(u>>1)*N+j]=Math.sqrt(e);E[j]+=e}
+ }
+ return {E,C};
+}
+// Two-pass modified Gram-Schmidt QR. A is real and stored by columns.
+// Each complex right-hand side occupies adjacent real and imaginary columns.
+function project(A,Y,D,S){
+ const p=S.length,M=A[0].length,Q=[],T=vec(p*p),X=vec(p*D);
+ for(let j=0;j<p;j++){
+  const q=A[S[j]].slice();
+  for(let pass=0;pass<2;pass++)for(let k=0;k<j;k++){
+   const b=Q[k];let r=0;for(let i=0;i<M;i++)r+=b[i]*q[i];
+   T[k*p+j]+=r;for(let i=0;i<M;i++)q[i]-=r*b[i];
+  }
+  const d=Math.sqrt(energy(q));if(d<1e-11)throw Error('Dependent columns. Try a different seed.');
+  T[j*p+j]=d;for(let i=0;i<M;i++)q[i]/=d;Q.push(q);
+ }
+ for(let j=p-1;j>=0;j--)for(let u=0;u<D;u++){
+  let x=0;for(let i=0;i<M;i++)x+=Q[j][i]*Y[i*D+u];
+  for(let k=j+1;k<p;k++)x-=T[j*p+k]*X[k*D+u];X[j*D+u]=x/T[j*p+j]
+ }
+ return X;
+}
+function residual(A,Y,D,S,X){
+ const R=Y.slice(),M=A[0].length;
+ for(let h=0;h<S.length;h++){
+  const b=A[S[h]];for(let i=0;i<M;i++)for(let u=0;u<D;u++)R[i*D+u]-=b[i]*X[h*D+u]
+ }
+ return R;
+}
+function strongest(S,X,D,K){
+ const scores=S.map((j,i)=>energy(X.subarray(i*D,(i+1)*D)));
+ return sortIdx(scores).slice(0,K).map(i=>S[i]).sort((a,b)=>a-b);
+}
+function pursuit(id,A,Y,K,D){
+ const N=A.length,L=D/2;
+ if(id===0&&D>2){Y=Float64Array.from({length:2*A[0].length},(_,i)=>Y[(i>>1)*D+i%2]);D=2}
+ let R=Y,S=[],it=0,error=energy(Y);
+ if(id===3){
+  S=unique(sortIdx(corr(A,Y,D).E).slice(0,K));R=residual(A,Y,D,S,project(A,Y,D,S));error=energy(R);
+ }
+ const limit=id===2||id===3?Math.min(2*K+1,25):K;
+ const visited=new Set();
+ for(let t=0;t<limit&&error>1e-20;t++){
+  it++;const {E,C}=corr(A,R,D);
+  if(id<2){
+   for(const j of S)E[j]=-1;
+   let best=0;for(let j=1;j<N;j++)if(E[j]>E[best])best=j;
+   S.push(best);R=residual(A,Y,D,S,project(A,Y,D,S));
+  }else if(id===4){
+   const size=Math.max(1,Math.round(.65*K));
+   for(let l=0;l<L;l++){
+    let mx=0;for(let j=0;j<N;j++)mx=Math.max(mx,C[l*N+j]);
+    for(let j=0;j<N;j++)C[l*N+j]/=Math.max(mx,Number.EPSILON);
+   }
+   const chosen=sortIdx(C).slice(0,size).filter(i=>C[i]>.70).map(i=>i%N);
+   const U=unique([...S,...chosen]),B=project(A,Y,D,U);
+   if(U.length>K)for(let l=0;l<L;l++){
+    const scores=U.map((_,i)=>Math.hypot(B[i*D+2*l],B[i*D+2*l+1]));
+    for(const i of sortIdx(scores).slice(K))B[i*D+2*l]=B[i*D+2*l+1]=0;
+   }
+   S=U.filter((_,i)=>energy(B.subarray(i*D,(i+1)*D))>0);
+   if(S.length>=K){S=strongest(U,B,D,K);break}
+   R=residual(A,Y,D,U,B);
+  }else{
+   const U=unique([...S,...sortIdx(E).slice(0,id===2?2*K:K)]);
+   const B=project(A,Y,D,U),next=strongest(U,B,D,K);
+   if(id===2){
+    // CoSaMP retains the pruned LS values, without a second fit on the smaller support.
+    for(let j=0;j<U.length;j++)if(!next.includes(U[j]))B.fill(0,j*D,(j+1)*D);
+    R=residual(A,Y,D,U,B);S=next;
+    const state=U.join(',')+'|'+S.join(',');if(visited.has(state))break;visited.add(state);
+   }else{
+    if(eqSet(S,next))break;
+    const r=residual(A,Y,D,next,project(A,Y,D,next));
+    if(energy(r)>=error)break;
+    S=next;R=r;
+   }
+  }
+  error=energy(R);
+ }
+ if(S.length<K)for(let j=0;S.length<K&&j<N;j++)if(!S.includes(j))S.push(j);
+ return {S:S.sort((a,b)=>a-b),it};
+}
+function score(f,c,mode,detail){
+ const {N,M,L,K}=c,D=2*L,{A,Y,truth,X}=f,Z=mode?mix(Y,L):Y;
+ return methods.map((method,id)=>{
+  const {S,it}=pursuit(id,A,Z,K,D),B=project(A,Y,D,S);
+  const tp=S.filter(j=>truth.includes(j)).length,fp=K-tp,fn=K-tp;
+  let err=0;const amp=detail?Array(N).fill(0):null;
+  for(let j=0;j<N;j++){
+   const k=S.indexOf(j);let e=0;
+   for(let u=0;u<D;u++){const h=k<0?0:B[k*D+u];err+=(h-X[j*D+u])**2;e+=h*h}
+   if(detail)amp[j]=Math.sqrt(e/L);
+  }
+  return {method,mode:+mode,support:S,it,tp,fp,fn,pd:tp/K,pfa:fp/(N-K),f1:2*tp/(2*tp+fp+fn),nmse:err/energy(X),exact:+(tp===K),amp}
+ });
+}
+function experiment(c,t=0,detail=false){
+ const f=sample(c,t);
+ return {...(detail?{A:f.A,Y:f.Y}:{}),key:f.key,truth:f.truth,results:[score(f,c,false,detail),...(c.L>=2?[score(f,c,true,detail)]:[])]};
+}
+</script>
+<script>'use strict';
+const el=id=>document.getElementById(id), put=(id,v)=>el(id).innerHTML=v, txt=(id,v)=>el(id).textContent=v;
+const pristine='<!doctype html>\n'+document.documentElement.outerHTML;
+const defaults={N:128,M:64,K:6,L:4,snr:-5,phase:0,seed:2250};
+const params=[['N','Spectrum bins',32,256,32],['M','Measurements',12,127,1],['K','Occupied bins',1,16,1],['L','Receivers',1,8,1],['snr','SNR',-20,30,1],['phase','Phase offset',0,180,15]];
+const ui={...defaults},fmt=(v,d=3)=>Number(v).toFixed(d),pct=n=>fmt(n*100,1)+'%',num=x=>Math.abs(x)>9999?x.toExponential(2):fmt(x);
+const cTeal='#007c72',cNavy='#284d89',cFire='#c0501d',cInk='#173449',cGray='#48627b',cGrid='#dce6ec';
+const metricNames={f1:'F1 score',pd:'Bin detection probability',pfa:'Bin false-alarm probability',nmse:'NMSE (linear)',exact:'Exact recovery rate'};
+let mode=0,mc=false,selected=4,frame,batch=[],busy=false,worker=null,seq=0,activeBin=8,scheduled=0,noticeTimer;
+const paramVal=k=>k==='snr'?ui[k]+' dB':k==='phase'?ui[k]+'°':ui[k];
+const announce=s=>{txt('notice',s);el('notice').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el('notice').hidden=true,3400)};
+const reqs=()=>Number(el('trials').value),measure=()=>el('metric').value;
+const modeName=v=>v?'VDS':'Original';
+const urlParams=new URLSearchParams(location.search);
+put('algo',methods.map((m,i)=>'<option value="'+i+'">'+m+'</option>').join(''));
+for(const [k,name,lo,hi,step] of params){
+ el('sliders').insertAdjacentHTML('beforeend','<div class="param"><div class="row"><label for="'+k+'">'+name+(k.length===1?'<em>'+k+'</em>':'')+'</label><output for="'+k+'" id="v'+k+'"></output></div><input type="range" min="'+lo+'" max="'+hi+'" step="'+step+'" aria-label="'+name+'" id="'+k+'"></div>');
+ el(k).oninput=()=>{ui[k]=+el(k).value;changeFrame()};
+}
+function initState(){
+ for(const [k,,lo,hi,step] of [...params,['seed','',0,4294967295,1]]){
+  const n=+urlParams.get(k);
+  if(urlParams.has(k)&&Number.isInteger(n)&&n>=lo&&n<=(k==='M'?255:hi)&&(n-lo)%step===0)ui[k]=n;
+ }
+ if(urlParams.get('vds')==='1')mode=1;
+ if(methods.includes(urlParams.get('algorithm')))selected=methods.indexOf(urlParams.get('algorithm'));
+ if([25,50,100,250,500,1000].includes(+urlParams.get('trials')))el('trials').value=urlParams.get('trials');
+ if(Object.keys(metricNames).includes(urlParams.get('metric')))el('metric').value=urlParams.get('metric');
+ el('proxy').checked=urlParams.get('proxy')!=='0';
+}
+function refreshControls(){
+ el('M').max=ui.N-1;ui.M=Math.min(ui.M,ui.N-1);
+ el('K').max=Math.min(16,Math.floor((ui.M-1)/3));ui.K=Math.min(ui.K,+el('K').max);
+ if(ui.L===1){mode=0;ui.phase=0}
+ el('phase').disabled=ui.L===1;el('phase').closest('.param').classList.toggle('disabled',ui.L===1);
+ el('vds').disabled=ui.L===1;el('vds').setAttribute('aria-checked',!!mode);
+ txt('vnote',ui.L===1?'Choose at least two receivers to use VDS.':ui.L===2?'With two receivers, VDS swaps the inputs.':mode?'Each input averages the other '+(ui.L-1)+' receivers.':'Use the original receiver measurements.');
+ el('seed').value=ui.seed;el('algo').value=selected;
+ for(const [k] of params){
+  const r=el(k);r.value=ui[k];r.setAttribute('aria-valuetext',paramVal(k));
+  r.style.setProperty('--pos',100*(ui[k]-r.min)/(r.max-r.min)+'%');txt('v'+k,paramVal(k));
+ }
+}
+function changeFrame(){
+ cancelRun();batch=[];refreshControls();cancelAnimationFrame(scheduled);
+ scheduled=requestAnimationFrame(()=>{scheduled=0;frame=experiment(ui,0,true);activeBin=frame.truth[0];render()});
+}
+function showView(v){
+ if(scheduled){cancelAnimationFrame(scheduled);scheduled=0;frame=experiment(ui,0,true);activeBin=frame.truth[0]}
+ mc=v;el('single').setAttribute('aria-pressed',!v);el('many').setAttribute('aria-pressed',v);
+ el('singleBar').hidden=v;el('manyBar').hidden=!v;
+ if(v&&!batch.length&&!busy)startRun();else render();
+}
+function cancelRun(){
+ seq++;if(worker)worker.terminate();worker=null;busy=false;
+}
+function startRun(){
+ if(busy){cancelRun();render();return}
+ if(scheduled){cancelAnimationFrame(scheduled);scheduled=0;frame=experiment(ui,0,true);activeBin=frame.truth[0]}
+ batch=[];busy=true;render();
+ const ticket=++seq,count=reqs(),cfg={...ui};
+ function update(values){
+  if(ticket!==seq)return;
+  batch.push(...values);if(batch.length>=count)cancelRun();
+  if(mc)render();
+ }
+ function fallback(){
+  if(ticket!==seq)return;
+  if(worker)worker.terminate();worker=null;
+  const step=()=>{if(ticket!==seq)return;try{update([experiment(cfg,batch.length)])}catch(e){cancelRun();render();announce(e.message);return}
+   if(ticket===seq)setTimeout(step,0)};
+  step()
+ }
+ try{
+  const source=el('core').textContent+'\nself.onmessage=e=>{const {cfg,count}=e.data;let rows=[],start=performance.now();for(let t=0;t<count;t++){rows.push(experiment(cfg,t));if(performance.now()-start>150||t===count-1){self.postMessage(rows);rows=[];start=performance.now()}}}';
+  const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+  try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+  worker.onmessage=e=>update(e.data);
+  worker.onerror=e=>{e.preventDefault();fallback()};worker.postMessage({cfg,count});
+ }catch{fallback()}
+}
+function stats(arr){
+ const mean=arr.reduce((s,x)=>s+x,0)/arr.length;
+ return {mean,se:arr.length<2?null:Math.sqrt(arr.reduce((s,x)=>s+(x-mean)**2,0)/(arr.length*(arr.length-1)))};
+}
+function average(v,i,key){return stats(batch.map(r=>r.results[v][i][key]))}
+function diff(i,key){return stats(batch.map(r=>r.results[1][i][key]-r.results[0][i][key]))}
+const keyHtml=(label,col,cl='')=>'<span class="key"><i class="'+cl+'" style="--color:'+col+'"></i>'+label+'</span>';
+const signed=x=>(x>0?'+':'')+num(x);
+const seText=x=>x.se==null?'': ' ± '+num(x.se);
+function status(){
+ txt('run',busy?'Stop':batch.length?'Run again':'Run trials');
+ txt('progress',busy?'Running '+batch.length+' / '+reqs():batch.length?batch.length+' trials'+(batch.length<reqs()?' · stopped':' complete'):'Ready to run');
+ for(const k of ['csv','svgfile','pngfile'])el(k).disabled=mc&&(!batch.length||busy);
+}
+function render(){
+ status();el('algo').value=selected;
+ const chart=el('chart');chart.removeAttribute('tabindex');for(const k of ['role','aria-valuemin','aria-valuemax','aria-valuenow','aria-valuetext','aria-label'])chart.removeAttribute(k);
+ el('inspector').hidden=mc&&!batch.length;
+ if(!mc){
+  const r=frame.results[mode][selected];
+  chart.setAttribute('role','slider');chart.tabIndex=0;chart.setAttribute('aria-label','Inspect a spectrum bin');chart.setAttribute('aria-valuemin','0');chart.setAttribute('aria-valuemax',ui.N-1);
+  put('legend',keyHtml('True signal',cNavy,'ring')+keyHtml('Recovered',cTeal)+keyHtml('False detection',cFire,'square')+(el('proxy').checked?keyHtml('Initial correlation','#e5edf5','area'):''));
+  const miss=frame.truth.filter(j=>!r.support.includes(j)),extra=r.support.filter(j=>!frame.truth.includes(j));
+  put('summary','<b class="teal">'+r.tp+' / '+ui.K+' bins recovered</b>'+(miss.length?'<span>Missed '+miss.join(', ')+'</span><span class="warn">Extra '+extra.join(', ')+'</span>':'<span>Exact support recovery</span>'));
+ }else{
+  put('legend',keyHtml('Original',cNavy,'square')+(ui.L>1?keyHtml('VDS',cTeal,'square'):'')+'<span>Whiskers show ±1 SE</span>');
+  if(batch.length){
+   const key=measure(),sel=average(mode,selected,key);
+   put('inspector','<b>'+methods[selected]+' · '+modeName(mode)+'</b><span>'+metricNames[key]+' '+num(sel.mean)+seText(sel)+'</span>');
+   if(ui.L>1){const change=diff(selected,key);
+    put('summary','<b>VDS − original</b><span>'+signed(change.mean)+seText(change)+' (paired)</span><span>'+(key==='pfa'||key==='nmse'?'Lower':'Higher')+' is better</span>');
+   }else txt('summary','VDS needs at least two receivers.');
+  }else txt('summary',busy?'Generating matched trials…':'Run the selected number of trials with the current signal model.');
+ }
+ txt('caption',modeName(mode)+' · '+(mc?batch.length+' trials':pct(ui.M/ui.N)+' sampling'));
+ txt('last',mc?'Exact':'Hits');
+ if(mc&&!batch.length){
+  put('scores','<tr><td colspan="6" style="text-align:center;padding:24px">'+(busy?'Computing results…':'Run trials to compare methods.')+'</td></tr>');
+  txt('hint','Each trial uses a new dictionary, occupied spectrum and noise realization.');
+ }else{
+  put('scores',methods.map((name,i)=>{
+   const get=k=>mc?average(mode,i,k).mean:frame.results[mode][i][k];
+   const f=get('f1');
+   return '<tr data-id="'+i+'" class="'+(i===selected?'chosen':'')+'"><td><button aria-pressed="'+(i===selected)+'">'+name+'</button></td><td>'+num(get('pd'))+'</td><td>'+num(get('pfa'))+'</td><td>'+num(get('nmse'))+'</td><td><span class="meter"><i style="width:'+100*f+'%"></i></span>'+num(f)+'</td><td>'+(mc?pct(get('exact')):get('tp')+'/'+ui.K)+'</td></tr>';
+  }).join(''));
+  txt('hint',(mc?'Means across completed trials. ':'Select a method to inspect its spectrum. ')+'OMP uses one input. Other methods use all inputs. Pfa is per empty bin. Fixed K makes F1 equal to Pd.');
+ }
+ draw();
+}
+function proxyValues(){
+ const D=2*ui.L,R=mode?mix(frame.Y,ui.L):frame.Y;
+ const {E,C}=corr(frame.A,R,D);
+ return range(ui.N).map(j=>selected===0?C[j]:Math.sqrt(E[j]/ui.L));
+}
+function probe(j){
+ if(mc)return;const r=frame.results[mode][selected];activeBin=Math.min(ui.N-1,Math.max(0,j));
+ const i=activeBin,hit=frame.truth.includes(i),found=r.support.includes(i);
+ put('inspector','<b>Bin '+i+'</b><span>True '+(hit?'1.000':'0.000')+'</span><span>Estimate '+num(r.amp[i])+'</span><span class="'+(hit===found?'teal':'warn')+'">'+(hit?(found?'Detected':'Missed'):(found?'False alarm':'Unoccupied'))+'</span>');
+ const line=el('cursor');if(line){const x=Number(line.dataset.x0)+i*Number(line.dataset.dx);line.setAttribute('x1',x);line.setAttribute('x2',x)}
+ el('chart').setAttribute('aria-valuenow',i);el('chart').setAttribute('aria-valuetext',el('inspector').innerText);
+}
+function plot(w,h,print=false){
+ const thin=w<540,f=print?17:thin?11:12,l=print?106:thin?49:76,r=w-(print?26:thin?11:18);
+ const top=print?115:15,bot=h-(print?99:42),ph=bot-top,pw=r-l;
+ const text=(x,y,t,col=cGray,anchor='middle',size=f,weight=400,extra='')=>'<text x="'+x+'" y="'+y+'" fill="'+col+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="'+weight+'" '+extra+'>'+t+'</text>';
+ const line=(a,b,c,d,col,th=1,attr='')=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+col+'" stroke-width="'+th+'" '+attr+'/>';
+ const dot=(x,y,size,col,stroke=col)=>'<circle cx="'+x+'" cy="'+y+'" r="'+size+'" fill="'+col+'" stroke="'+stroke+'" stroke-width="2"/>';
+ const rect=(x,y,ww,hh,col)=>'<rect x="'+x+'" y="'+y+'" width="'+ww+'" height="'+hh+'" fill="'+col+'"/>';
+ const label=mc?metricNames[measure()]+' · '+batch.length+' trials':methods[selected]+' spectrum reconstruction · '+modeName(mode);
+ let out='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+label+'" font-family="Arial, Helvetica, sans-serif"><title>'+label+'</title>'+rect(0,0,w,h,'white');
+ if(print){
+  out+=text(l,32,label,cInk,'start',23,600);
+  const legend=mc?['Original',...(ui.L>1?['VDS']:[])]:['True signal','Recovered','False detection',...(el('proxy').checked?['Initial correlation']:[])];
+  legend.forEach((val,i)=>{const xx=l+i*210,cc=[cNavy,cTeal,cFire,'#849eb9'][i];out+=(mc||i>=2?rect(xx,60,14,12,cc):dot(xx+6,66,6,i===0?'white':cc,cc))+text(xx+24,72,val,cInk,'start',16)});
+  if(mc)out+=text(r,72,'Whiskers ±1 SE',cGray,'end',16);
+  out+=text(l,h-19,'N = '+ui.N+'     M = '+ui.M+'     K = '+ui.K+'     L = '+ui.L+'     SNR = '+ui.snr+' dB     Phase = '+ui.phase+'°     Seed = '+ui.seed,cGray,'start',16);
+ }
+ if(mc&&!batch.length)return out+text(w/2,h/2,busy?'Computing trials…':'Choose a trial count and run',cGray,'middle',15)+'</svg>';
+ const key=measure(),modes=ui.L>1?[0,1]:[0];
+ const vals=mc?methods.map((_,i)=>modes.map(v=>average(v,i,key))):null;
+ const row=mc?null:frame.results[mode][selected],proxy=!mc&&el('proxy').checked?proxyValues():[];
+ const max=mc?Math.max(.001,...vals.flat().map(a=>a.mean+(a.se||0))):Math.max(1,...row.amp,...proxy);
+ let ymax=mc&&!['nmse','pfa'].includes(key)?Math.max(1,max):max*1.09;
+ const nice=v=>{const p=10**Math.floor(Math.log10(v));return Math.ceil(v/p*2)*p/2};
+ ymax=nice(ymax/4)*4;
+ const py=v=>bot-v/ymax*ph;
+ for(let k=0;k<=4;k++){
+  const v=k*ymax/4,dp=ymax<.01?5:ymax<.1?4:ymax<1?3:ymax>100?0:2;
+  out+=line(l,py(v),r,py(v),k?cGrid:'#8096a9')+text(l-7,py(v)+4,String(+v.toFixed(dp)),cGray,'end');
+ }
+ out+=line(l,top,l,bot,'#8ea3b5');
+ const ylabel=mc?metricNames[key]:'RMS amplitude';
+ if(!thin)out+=text(15,(top+bot)/2,ylabel,cInk,'middle',f+1,500,'transform="rotate(-90 15 '+(top+bot)/2+')"');
+ if(!mc){
+  const dx=(pw-12)/(ui.N-1),x=j=>l+6+j*dx;
+  const step=ui.N/(thin?4:8);
+  for(let j=0;j<ui.N-1;j+=step){out+=line(x(j),top,x(j),bot,'#eef2f6')+text(x(j),bot+f+5,j)}
+  out+=text(x(ui.N-1),bot+f+5,ui.N-1)+text((l+r)/2,bot+(print?54:38),thin?'Bin · RMS amplitude':'Spectrum bin',cInk,'middle',f+1,500);
+  if(proxy.length){
+   const path=proxy.map((v,i)=>(i?'L':'M')+x(i)+' '+py(v)).join(' ');
+   out+='<path d="'+path+' L'+x(ui.N-1)+' '+bot+' H'+x(0)+'Z" fill="#e5edf5" opacity="0.88"/><path d="'+path+'" fill="none" stroke="#8aa3bc" stroke-width="1.35" stroke-linejoin="round"/>';
+  }
+  if(!print)out+=line(0,top,0,bot,'#456782',1,'id="cursor" stroke-dasharray="3 4" opacity=".6" data-x0="'+x(0)+'" data-dx="'+dx+'"');
+  const size=print?5:thin?3:4;
+  for(const j of frame.truth)out+=line(x(j),py(1),x(j),bot,cNavy,1.8,'stroke-dasharray="5 3"');
+  for(const j of row.support){
+   const hit=frame.truth.includes(j),y=py(row.amp[j]),col=hit?cTeal:cFire;
+   out+=line(x(j),bot,x(j),y,col,print?3:2.3)+(hit?dot(x(j),y,size,col):rect(x(j)-size-1,y-size-1,2*size+2,2*size+2,col));
+  }
+  for(const j of frame.truth)out+=dot(x(j),py(1),size+1,Math.abs(py(row.amp[j])-py(1))<=size?'none':'white',cNavy);
+ }else{
+  const step=pw/methods.length,bw=Math.min(55,step*.31);
+  methods.forEach((name,i)=>{
+   const x=l+(i+.5)*step;
+   vals[i].forEach(({mean,se},v)=>{
+    const mid=x+(modes.length===2?(v?1:-1)*(bw+3)/2:0);
+    out+=rect(mid-bw/2,py(mean),bw,bot-py(mean),v?cTeal:cNavy);
+    if(se!==null){
+     const a=py(Math.max(0,mean-se)),b=py(mean+se),b2=Math.min(6,bw/3);
+     out+=line(mid,a,mid,b,cInk,1.4)+line(mid-b2,b,mid+b2,b,cInk,1.4)+line(mid-b2,a,mid+b2,a,cInk,1.4)
+    }
+   });
+   out+=text(x,bot+f+8,name,cInk,'middle',thin?11:f+1,!print&&selected===i?700:400);
+   if(!print)out+='<rect data-method="'+i+'" x="'+(x-step/2)+'" y="'+top+'" width="'+step+'" height="'+(ph+26)+'" fill="transparent" style="cursor:pointer"><title>'+name+' · '+vals[i].map((a,v)=>modeName(v)+' '+num(a.mean)+seText(a)).join(' · ')+'</title></rect>';
+  });
+ }
+ return out+'</svg>';
+}
+function draw(){
+ const chart=el('chart');if(!frame||!chart.clientWidth)return;
+ put('chart',plot(chart.clientWidth,chart.clientHeight));if(!mc)probe(activeBin)
+}
+function choose(i){selected=i;render()}
+el('chart').onpointerdown=el('chart').onpointermove=e=>{
+ if(mc){if(e.type==='pointerdown'&&e.target.dataset.method!==undefined)choose(+e.target.dataset.method);return}
+ const cur=el('cursor');if(cur)probe(Math.round((e.clientX-el('chart').getBoundingClientRect().left-cur.dataset.x0)/cur.dataset.dx));
+};
+el('chart').onkeydown=e=>{if(!mc&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();probe(e.key==='Home'?0:e.key==='End'?ui.N-1:activeBin+(e.key==='ArrowLeft'?-1:1))}};
+el('scores').onclick=e=>{const tr=e.target.closest('tr[data-id]');if(tr){const i=+tr.dataset.id;choose(i);el('scores').querySelectorAll('button')[i].focus({preventScroll:true})}};
+el('algo').onchange=e=>choose(+e.target.value);el('proxy').onchange=render;
+el('single').onclick=()=>showView(false);el('many').onclick=()=>showView(true);
+el('metric').onchange=render;el('run').onclick=startRun;
+el('trials').onchange=()=>{cancelRun();batch=[];render()};
+el('vds').onclick=()=>{mode=+!mode;refreshControls();render()};
+el('seed').onchange=e=>{const n=e.target.valueAsNumber;ui.seed=Number.isInteger(n)&&n>=0&&n<=4294967295?n:ui.seed;changeFrame()};
+el('shuffle').onclick=()=>{ui.seed=Math.floor(Math.random()*1000000000);changeFrame()};
+el('clear').onclick=()=>{Object.assign(ui,defaults);mode=0;selected=4;el('trials').value='50';el('metric').value='f1';el('proxy').checked=true;changeFrame();showView(false)};
+el('explain').onclick=()=>el('help').showModal();el('close').onclick=()=>el('help').close();
+function exportMenu(open){el('menu').hidden=!open;el('exp').setAttribute('aria-expanded',open)}
+el('exp').onclick=()=>exportMenu(el('menu').hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('.exports')||e.target.closest('#menu button'))exportMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')exportMenu(false)});
+function csvData(){
+ const rows=['version,seed,trial,trial_seed,N,M,K,L,snr_db,phase_deg,inputs,method,selection_channels,iterations,truth_bins,estimated_bins,tp,fp,fn,bin_pd,bin_pfa,nmse_linear,f1,exact,truth_rms_by_bin,estimated_rms_by_bin'];
+ (mc?batch:[frame]).forEach((t,i)=>t.results.forEach((group,v)=>group.forEach(r=>{
+  const base=['1.0',ui.seed,i,t.key,ui.N,ui.M,ui.K,ui.L,ui.snr,ui.phase,modeName(v),r.method,r.method==='OMP'?1:ui.L,r.it,t.truth.join(' '),r.support.join(' '),r.tp,r.fp,r.fn,r.pd,r.pfa,r.nmse,r.f1,r.exact];
+  rows.push(base.concat(mc?['','']:[range(ui.N).map(j=>+t.truth.includes(j)).join(' '),r.amp.join(' ')]).join(','))
+ })));
+ return rows.join('\r\n')+'\r\n'
+}
+function save(blob,name){
+ const link=document.createElement('a');link.download=name;link.href=URL.createObjectURL(blob);
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),4000)
+}
+function filename(){return 'CCSS_'+(mc?batch.length+'trials_'+measure():methods[selected]+'_'+modeName(mode))+'_seed'+ui.seed}
+el('csv').onclick=()=>save(new Blob([csvData()],{type:'text/csv;charset=utf-8'}),filename()+'.csv');
+el('svgfile').onclick=()=>save(new Blob([plot(1080,635,true)],{type:'image/svg+xml;charset=utf-8'}),filename()+'.svg');
+el('pngfile').onclick=()=>{
+ const img=new Image(),url=URL.createObjectURL(new Blob([plot(1080,635,true)],{type:'image/svg+xml'})),name=filename();
+ img.onload=()=>{const canvas=document.createElement('canvas');canvas.width=3240;canvas.height=1905;
+  canvas.getContext('2d').drawImage(img,0,0,3240,1905);URL.revokeObjectURL(url);
+  canvas.toBlob(blob=>blob?save(blob,name+'.png'):announce('PNG export failed. Try SVG.'))
+ };
+ img.onerror=()=>{URL.revokeObjectURL(url);announce('PNG export failed. Try SVG.')};img.src=url
+};
+el('offline').onclick=()=>save(new Blob([pristine],{type:'text/html;charset=utf-8'}),'Compressed_Sensing_Playground.html');
+el('copy').onclick=async()=>{
+ const q=new URLSearchParams({...ui,algorithm:methods[selected],vds:mode,view:mc?'mc':'frame',metric:measure(),trials:reqs(),proxy:+el('proxy').checked});
+ const link=(location.protocol==='file:'?'https://lhadjbenzater.github.io/playground.html':location.origin+location.pathname)+'?'+q;
+ try{await navigator.clipboard.writeText(link);announce('Experiment link copied.')}catch{window.prompt('Copy this experiment link',link)}
+};
+initState();refreshControls();frame=experiment(ui,0,true);activeBin=frame.truth[0];showView(urlParams.get('view')==='mc');
+new ResizeObserver(draw).observe(el('chart'));
+</script>
+</body>
+</html>
