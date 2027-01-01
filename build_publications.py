@@ -377,7 +377,7 @@ resources = f"""<div class="ccss-resources">
 <article id="lna-design">
 <div class="soft-label">Interactive RF design</div>
 <h3><a href="lna.html">LNA Design Tool</a></h3>
-<p>Design a low-noise amplifier around the ATF-34143. Move the source match on a Smith chart, compare gain and receiver noise figure, and calculate ideal input and output matching networks.</p>
+<p>Design an ATF-34143 low-noise amplifier on a Smith chart. Compare ideal matching with E24 components, tune for finite Q and parasitics, and test how component tolerances affect gain and noise figure.</p>
 <div class="soft-links"><a href="lna.html">Open design tool</a><a href="lna.html" download="LNA_Design_Tool.html">Save offline copy</a><a href="https://github.com/LhadjBENZATER/LNA-Design">MATLAB source</a><a href="papers/p04.html">Read the LNA paper</a></div>
 </article>
 </div>"""
