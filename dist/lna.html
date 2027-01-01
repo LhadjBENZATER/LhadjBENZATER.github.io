@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LNA Design Tool | Telecommunications Lab | Hadj Abdelkader Benzater</title>
+<meta name="description" content="Explore ATF-34143 gain and noise circles on a Smith chart. Choose a bias point, synthesize ideal L-matches and compare receiver noise figures.">
+<link rel="canonical" href="https://lhadjbenzater.github.io/lna.html">
+<style>
+:root{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#122c42;background:#f4f7fa;--ink:#122c42;--teal:#006e67;--muted:#4e667a;--line:#d5e1e8;--blue:#365fb6;--rust:#a34a12}
+*{box-sizing:border-box}body,p,h1,h2,h3,figure{margin:0}body{font-variant-numeric:tabular-nums}a{color:var(--teal);text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit;accent-color:var(--teal);margin:0;min-width:0}button,select,summary,input[type=range]{cursor:pointer}
+button,select{padding:8px 12px;background:#fff;font-size:.88rem;font-weight:600;min-height:38px;border-radius:7px;border:1px solid #c4d5dd}button:hover,select:hover{background:#eef6f5}
+:focus-visible{outline:3px solid #db8c29;outline-offset:2px}.primary{color:white;background:var(--teal);border-color:var(--teal)}.primary:hover{background:#005c56}
+.wrap{width:min(94%,1290px);margin:auto}.row,nav,.brand,.legend,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row{justify-content:space-between}
+header{background:white;border-bottom:1px solid var(--line)}header .row{padding:13px 0}.brand{font-size:1.2rem;font-weight:760;line-height:1.25;color:var(--teal);text-decoration:none;flex-wrap:nowrap}.brand span{padding-left:13px;border-left:1px solid #c5d6db;color:var(--ink);font-weight:620;font-size:.96rem}nav{gap:22px;font-size:.9rem;font-weight:600}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+h1{font-size:clamp(1.9rem,3.3vw,2.55rem);letter-spacing:-.04em;line-height:1.2;margin-bottom:6px}h2{font-size:1.06rem;letter-spacing:-.016em}h3{font-size:.97rem}
+p,small,.hint,.legend,footer{color:var(--muted)}.intro{padding:24px 0 20px}.intro p{font-size:.98rem}.tag,.overline{font-size:.73rem;font-weight:710;letter-spacing:.075em;text-transform:uppercase;color:var(--teal)}
+.tag{padding:6px 11px;border:1px solid #c6dfdb;border-radius:6px;background:#eaf6f3}.panel,.metrics,details{background:#fff;border:1px solid var(--line);border-radius:13px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:16px;padding:16px 0}.metric{padding:0 clamp(12px,2vw,27px)}.metric+.metric{border-left:1px solid var(--line)}.metric span{font-size:.83rem;font-weight:610;color:var(--muted)}.metric strong{display:block;font-size:clamp(1.45rem,2.5vw,1.95rem);letter-spacing:-.04em;line-height:1.4}.metric strong i{font-size:.62em;font-style:normal;font-weight:550;letter-spacing:0}.metric:first-child strong{color:var(--teal)}
+small,.hint,.legend{font-size:.81rem}small{display:block}.warn{color:#91420e}.ok{color:var(--teal)}
+.work{display:grid;grid-template-columns:minmax(240px,.72fr) 1.24fr 1.15fr;gap:16px}.panel{padding:19px;min-width:0}.quiet{border:0;padding:3px;background:none;min-height:0;font-size:.81rem;color:var(--teal)}
+label,.control{display:block;font-size:.85rem;font-weight:600;margin:14px 0 6px}select{display:block;width:100%}input[type=range]{width:100%;height:22px;display:block}
+output{float:right;color:var(--teal);font-weight:720}.ends{font-size:.75rem;color:var(--muted);margin-top:1px}.actions{gap:7px;margin-top:14px}.actions button{flex:1;font-size:.8rem;padding:7px;min-height:36px}.actions button[aria-pressed=true]{background:#e7f5f2;border-color:var(--teal);color:var(--teal)}
+hr{margin:18px 0 12px;border:0;border-top:1px solid var(--line)}.controls p{margin-top:8px}.chart{white-space:nowrap;width:100%;display:block;overflow:visible}.plot{display:flex;flex-direction:column}.plot figure{flex:1;display:flex;align-items:center;justify-content:center}.plot h2,.plot .row{margin-bottom:4px}
+#smith{max-width:410px;touch-action:none;cursor:crosshair}#curve{cursor:crosshair;margin:16px auto 4px}.legend{justify-content:center;gap:6px 13px;font-size:.76rem}.legend span{display:flex;align-items:center;gap:6px}.key{width:17px;height:3px;background:var(--teal)}.key.gain{height:0;border-top:2px dashed var(--blue);background:none}.key.opt{width:9px;height:9px;transform:rotate(45deg);background:var(--rust)}.key.limit{width:11px;height:11px;border:1px solid #db8174;background:#fce2da}
+.caption{margin-top:12px;font-size:.83rem}.note{font-size:.84rem;border-radius:7px;padding:11px 13px;margin-top:13px;background:#edf7f5;color:#185c59}.note.warn{color:#81420c;background:#fff3df}
+table{width:100%;border-collapse:collapse;font-size:.83rem;font-variant-numeric:tabular-nums}td,th{text-align:right;border-bottom:1px solid #e2eaf0;padding:8px 3px}th{font-size:.75rem;color:var(--muted);font-weight:620}td:first-child,th:first-child{text-align:left}tr:last-child td{border:none}.chosen{color:var(--teal);font-weight:700}
+#matching{margin-top:16px}.nets{display:grid;grid-template-columns:1fr 1fr;margin:17px 0 10px;gap:30px}.net+.net{border-left:1px solid var(--line);padding-left:30px}.net svg{max-width:490px;margin:7px auto}.net select{width:auto;padding:5px 9px;min-height:32px;font-size:.8rem}.values{font-size:.85rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:5px 16px}.values b{color:var(--ink);font-weight:630}
+details{margin:16px 0;padding:15px 19px}summary{font-weight:650}details p{margin-top:10px;font-size:.915rem}.math{overflow-wrap:anywhere;color:#29475c;background:#f3f7f9;padding:12px;border-radius:7px;font: .87rem/1.85 ui-monospace,monospace}footer{font-size:.83rem;padding:4px 0 30px}
+@media(max-width:1060px){.work{grid-template-columns:1fr 1fr}.controls{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1.28fr;gap:4px 22px}.controls>.row{grid-column:1/-1}.controls hr{display:none}.controls .slider{grid-column:3;grid-row:2/4}.controls .receiver{grid-column:1/3}.metric small{font-size:.77rem}.tag{display:none}}
+@media(max-width:760px){.intro{padding:18px 0 14px}.intro p{font-size:.91rem}.metrics{grid-template-columns:1fr 1fr;padding:0}.metric{padding:12px}.metric:nth-child(3){border-left:none}.metric:nth-child(n+3){border-top:1px solid var(--line)}.metric span{font-size:.77rem}.work,.nets{grid-template-columns:1fr;gap:13px}.panel{padding:15px}.net+.net{border:0;padding:14px 0 0;border-top:1px solid var(--line)}.controls{grid-template-columns:1.2fr 1fr;gap:0 12px}.controls .slider,.controls .receiver{grid-column:1/-1;grid-row:auto}.controls label{margin-top:10px}.brand{font-size:1rem;gap:5px}.brand span{font-size:.78rem;padding-left:7px}.brand svg{width:28px}nav{gap:10px}nav a{display:none}nav button{font-size:.79rem;padding:6px 9px;min-height:34px}.legend{margin-top:9px}#curve{max-width:470px}.nets{margin-top:10px}.net svg{margin:10px auto}header .row{padding:10px 0}}
+@media(max-width:480px){.brand span{max-width:10.8em}th,td{font-size:.74rem}.metric small{font-size:.72rem}.net .values{font-size:.79rem}select{padding:7px}.panel{padding:13px}.actions button{padding:6px 3px}}
+@media(max-width:355px){.brand span{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+<a class="brand" href="https://lhadjbenzater.github.io/#software" aria-label="Back to Software, Telecommunications Lab"><svg width="40" height="34" viewBox="0 0 40 34" aria-hidden="true"><path d="M2 15v4m6-10v16m6-22v28m6-20v12m6-17v22m6-15v8m6-5v2" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>CCSS<span>Telecommunications Lab</span></a>
+<nav><a href="#method" id="read">Method</a><button id="csv" class="primary">Export CSV</button></nav>
+</div></header>
+<main class="wrap">
+<div class="intro row"><div><h1>LNA Design Tool</h1><p>Choose a source match for the ATF-34143 and see how gain and noise figure affect the receiver.</p></div><span class="tag">50 Ω &nbsp;·&nbsp; Small-signal model</span></div>
+<noscript>Enable JavaScript to run the calculations in your browser.</noscript>
+<section class="metrics" aria-label="Current design" aria-live="polite">
+<div class="metric"><span>Available gain</span><strong id="ga"></strong><small id="delta"></small></div>
+<div class="metric"><span>LNA noise figure</span><strong id="nf"></strong><small id="min"></small></div>
+<div class="metric"><span>Cascade noise figure</span><strong id="cascade"></strong><small id="stage"></small></div>
+<div class="metric"><span>Stability factor K</span><strong id="k"></strong><small id="condition"></small></div>
+</section>
+<div class="work">
+<section class="panel controls">
+<div class="row"><h2>Operating point</h2><button class="quiet" id="reset">Reset</button></div>
+<div><label for="bias">Bias · V<sub>DS</sub> / I<sub>D</sub></label><select id="bias"></select></div>
+<div><label for="freq">Frequency</label><select id="freq"></select></div>
+<div class="slider">
+<label for="target">Target NF <output for="target" id="targetVal"></output></label>
+<input id="target" type="range" step="0.01" aria-describedby="targetHelp">
+<div class="row ends"><span id="lo"></span><span id="hi"></span></div>
+<div class="actions"><button id="minN">Minimum NF</button><button id="peak">Peak on circle</button></div>
+<p class="hint" id="targetHelp">Move the slider to find the highest sampled gain on each noise circle.</p>
+</div>
+<div class="receiver"><hr><label for="next">Receiver NF <output for="next" id="nextVal"></output></label>
+<input id="next" type="range" min="0" max="15" step="0.1" value="8">
+<div class="row ends"><span>0 dB</span><span>15 dB</span></div>
+<p class="hint">The receiver follows the LNA. Its gain does not enter the two-stage noise calculation.</p></div>
+</section>
+<section class="panel plot">
+<div class="row"><h2>Source Smith chart</h2><button class="quiet" id="zero">Set Γₛ = 0</button></div>
+<p class="hint" id="move">Drag the point or use the arrow keys to adjust Γₛ.</p>
+<figure><svg id="smith" viewBox="0 0 400 400" class="chart" tabindex="0" role="application" aria-label="Source reflection coefficient" aria-describedby="move"></svg></figure>
+<div class="legend"><span><i class="key"></i>Noise circle</span><span><i class="key gain"></i>Gain circle</span><span><i class="key opt"></i>Γopt</span><span id="limit"><i class="key limit"></i> |Γout| ≥ 1</span></div>
+<p class="caption" id="source"></p>
+</section>
+<section class="panel plot">
+<div class="row"><h2>Gain vs. noise figure</h2><span class="overline" id="mode"></span></div>
+<p class="hint">Select a point on the curve to change the target NF.</p>
+<figure><svg class="chart" id="curve" viewBox="0 0 380 236" role="img" aria-label="Peak available gain on sampled constant noise figure circles"></svg></figure>
+<table aria-label="Comparison in decibels"><thead><tr><th>Match · dB</th><th>Gain</th><th>NF</th><th>Cascade</th></tr></thead><tbody id="compare"></tbody></table>
+<p class="note" id="status"></p>
+</section>
+</div>
+<section class="panel" id="matching">
+<div class="row"><h2>Ideal matching networks</h2><span class="hint" id="test"></span></div>
+<div class="nets">
+<div class="net"><div class="row"><h3>Input network</h3><select id="inBranch" aria-label="Input matching solution"><option value="1">Solution A</option><option value="-1">Solution B</option></select></div>
+<div id="inNet"></div></div>
+<div class="net"><div class="row"><h3>Output network</h3><select id="outBranch" aria-label="Output matching solution"><option value="1">Solution A</option><option value="-1">Solution B</option></select></div>
+<div id="outNet"></div></div>
+<p class="hint">Each network presents the stated impedance to the transistor at the selected frequency. Check broadband stability, bias, component Q and parasitics before implementation.</p>
+</section>
+<details id="method"><summary>Method, device data and references</summary>
+<p id="params" class="math"></p>
+<p>The four ATF-34143 bias files in <a href="https://github.com/LhadjBENZATER/LNA-Design">LNA-Design</a> contain 50 Ω S-parameters and noise parameters. The tool uses only frequencies tabulated in both sections. It performs all calculations locally and works offline. Results are analytical predictions.</p>
+<p>At each Γₛ the load is set to the complex conjugate of Γout. Available gain assumes lossless matching. The cascade calculation uses linear gain and noise factors internally.</p>
+<p class="math">Δ = S₁₁ S₂₂ − S₁₂ S₂₁<br>Γout = (S₂₂ − Δ Γₛ) / (1 − S₁₁ Γₛ) &nbsp; · &nbsp; Γₗ = Γout*<br>Gₐ = |S₂₁|² (1 − |Γₛ|²) / (|1 − S₁₁ Γₛ|² − |S₂₂ − Δ Γₛ|²)<br>F = Fmin + 4 (Rₙ / 50 Ω) |Γₛ − Γopt|² / [(1 − |Γₛ|²) |1 + Γopt|²]<br>Ftotal = F + (Freceiver − 1) / Gₐ</p>
+<p>“Peak on circle” samples phase in 0.5° steps at the specified noise figure. The curve connects these peaks at 0.01 dB intervals. In manual mode the chart follows the selected point. Choose “Peak on circle” to return to the slider target. The slider stops at 0.60 dB above the minimum or earlier to keep the circles away from the |Γout| = 1 boundary. Manual points may fall outside the curve. A 50 Ω source still uses the conjugate load.</p>
+<p>Unconditional stability requires K &gt; 1 and |Δ| &lt; 1 at this frequency. Shading marks source impedances for which the conjugate load is nonpassive or on the boundary. The tool also flags |Γin| ≥ 1 with the chosen load. A single-frequency check cannot establish stability across a band.</p>
+<p>Export CSV saves the selected point, the comparison cases and the gain curve. <button class="quiet" id="grid">Download MATLAB comparison grid</button> samples 101 × 101 source points on [−0.95, 0.95]² using |Γₛ| &lt; 0.95, |Γout| &lt; 1 and positive gain.</p>
+<p>Read the <a href="https://lhadjbenzater.github.io/papers/p04.html">journal article</a> and the <a href="https://lhadjbenzater.github.io/papers/p09.html">IC2EM paper</a>. The <a href="https://doi.org/10.5281/zenodo.24430034">MATLAB release</a> uses RF routines by <a href="https://www.ece.rutgers.edu/~orfanidi/ewa/">Sophocles J. Orfanidis</a>. This page implements the equations in JavaScript.</p>
+</details>
+<footer class="row"><span>Hadj Abdelkader Benzater · Telecommunications Lab, EMP</span><a href="https://lhadjbenzater.github.io/#software">← Back to Software</a></footer>
+</main>
+<script>
+'use strict';
+// ATF-34143 (GHz). S11, S21, S12, S22 in magnitude/degrees, Fmin (dB), Γopt in magnitude/degrees, Rn/Z0.
+// Source: LhadjBENZATER/LNA-Design, d1d8e6560eb2279021e7d8c9f5efee51447d22ac
+/*
+MIT License
+
+Copyright (c) 2025 LhadjBENZATER
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+const DATA={"2 V · 20 mA":{"0.5":[0.97,-37.0,9.718,153.0,0.036,68.0,0.36,-38.0,0.1,0.9,14.0,0.17],
+"1":[0.87,-77.0,8.545,126.0,0.063,48.0,0.3,-78.0,0.11,0.83,32.0,0.13],
+"1.5":[0.81,-104.0,7.181,106.0,0.08,34.0,0.28,-106.0,0.15,0.77,49.0,0.1],
+"1.8":[0.78,-116.0,6.603,98.0,0.086,28.0,0.27,-119.0,0.17,0.74,58.0,0.1],
+"2":[0.76,-126.0,6.088,90.0,0.091,23.0,0.26,-129.0,0.19,0.71,67.0,0.09],
+"2.5":[0.72,-145.0,5.253,75.0,0.099,14.0,0.25,-149.0,0.25,0.65,85.0,0.07],
+"3":[0.69,-163.0,4.602,62.0,0.106,6.0,0.24,-166.0,0.32,0.59,104.0,0.06],
+"4":[0.66,166.0,3.678,38.0,0.116,-8.0,0.24,165.0,0.43,0.51,141.0,0.03],
+"5":[0.65,138.0,3.058,16.0,0.124,-22.0,0.24,138.0,0.56,0.45,177.0,0.03],
+"6":[0.65,114.0,2.613,-5.0,0.131,-36.0,0.26,111.0,0.69,0.43,-148.0,0.05],
+"7":[0.67,88.0,2.241,-27.0,0.134,-51.0,0.29,86.0,0.82,0.43,-116.0,0.11],
+"8":[0.7,66.0,1.94,-47.0,0.138,-64.0,0.33,63.0,0.95,0.47,-86.0,0.2],
+"9":[0.73,47.0,1.688,-66.0,0.139,-77.0,0.38,42.0,1.08,0.53,-61.0,0.33],
+"10":[0.76,29.0,1.503,-85.0,0.143,-91.0,0.42,25.0,1.21,0.63,-42.0,0.5]},"3 V · 40 mA":{"0.5":[0.96,-40.0,11.645,151.0,0.03,68.0,0.29,-43.0,0.1,0.87,13.0,0.16],
+"1":[0.85,-81.0,9.956,124.0,0.052,49.0,0.24,-88.0,0.14,0.8,32.0,0.13],
+"1.5":[0.79,-109.0,8.209,104.0,0.066,36.0,0.23,-118.0,0.17,0.73,50.0,0.1],
+"1.8":[0.76,-121.0,7.495,96.0,0.071,32.0,0.23,-130.0,0.21,0.7,61.0,0.09],
+"2":[0.74,-131.0,6.876,88.0,0.076,27.0,0.22,-141.0,0.23,0.66,68.0,0.08],
+"2.5":[0.7,-150.0,5.88,74.0,0.084,19.0,0.22,-160.0,0.29,0.6,87.0,0.06],
+"3":[0.67,-167.0,5.12,61.0,0.09,12.0,0.22,-176.0,0.35,0.54,106.0,0.05],
+"4":[0.64,162.0,4.063,38.0,0.102,-1.0,0.21,157.0,0.47,0.46,144.0,0.03],
+"5":[0.64,135.0,3.365,16.0,0.112,-14.0,0.22,131.0,0.6,0.41,-178.0,0.03],
+"6":[0.65,111.0,2.867,-5.0,0.121,-28.0,0.24,105.0,0.72,0.39,-142.0,0.06],
+"7":[0.66,87.0,2.454,-26.0,0.128,-42.0,0.28,81.0,0.85,0.41,-109.0,0.12],
+"8":[0.69,65.0,2.125,-46.0,0.134,-55.0,0.32,60.0,0.97,0.45,-80.0,0.21],
+"9":[0.73,46.0,1.848,-65.0,0.138,-69.0,0.37,40.0,1.09,0.52,-56.0,0.34],
+"10":[0.76,28.0,1.647,-84.0,0.144,-84.0,0.41,23.0,1.22,0.61,-39.0,0.5]},"4 V · 40 mA":{"0.5":[0.95,-40.0,11.973,151.0,0.03,68.0,0.33,-39.0,0.1,0.87,13.0,0.16],
+"1":[0.85,-82.0,10.217,123.0,0.051,48.0,0.26,-80.0,0.14,0.8,31.0,0.13],
+"1.5":[0.78,-109.0,8.405,104.0,0.064,36.0,0.24,-109.0,0.17,0.73,49.0,0.11],
+"1.8":[0.73,-131.0,7.024,87.0,0.074,27.0,0.22,-131.0,0.2,0.7,60.0,0.1],
+"2":[0.7,-150.0,6.002,73.0,0.081,19.0,0.21,-150.0,0.22,0.66,67.0,0.09],
+"2.5":[0.67,-167.0,5.223,61.0,0.087,12.0,0.2,-167.0,0.28,0.6,85.0,0.07],
+"3":[0.64,162.0,4.141,37.0,0.098,-1.0,0.19,165.0,0.34,0.54,104.0,0.05],
+"4":[0.63,135.0,3.428,16.0,0.108,-13.0,0.2,138.0,0.45,0.45,142.0,0.03],
+"5":[0.64,111.0,2.923,-6.0,0.117,-27.0,0.21,111.0,0.57,0.4,180.0,0.03],
+"6":[0.66,87.0,2.506,-26.0,0.124,-41.0,0.24,86.0,0.69,0.38,-144.0,0.05],
+"7":[0.69,65.0,2.173,-46.0,0.13,-54.0,0.29,63.0,0.81,0.39,-111.0,0.11],
+"8":[0.72,47.0,1.894,-65.0,0.134,-68.0,0.34,42.0,0.94,0.43,-82.0,0.2],
+"9":[0.76,28.0,1.689,-85.0,0.141,-82.0,0.38,26.0,1.06,0.51,-57.0,0.32],
+"10":[0.78,9.0,1.501,-104.0,0.145,-97.0,0.42,8.0,1.19,0.62,-40.0,0.47]},"4 V · 60 mA":{"0.5":[0.95,-41.0,12.454,150.0,0.028,68.0,0.29,-41.0,0.11,0.84,15.0,0.14],
+"1":[0.85,-83.0,10.549,123.0,0.047,49.0,0.23,-84.0,0.15,0.77,34.0,0.12],
+"1.5":[0.78,-111.0,8.646,103.0,0.06,38.0,0.21,-114.0,0.2,0.69,53.0,0.1],
+"1.8":[0.75,-122.0,7.873,95.0,0.065,33.0,0.21,-125.0,0.23,0.66,62.0,0.1],
+"2":[0.73,-133.0,7.207,87.0,0.069,29.0,0.2,-136.0,0.26,0.62,72.0,0.09],
+"2.5":[0.69,-151.0,6.149,73.0,0.076,22.0,0.19,-155.0,0.33,0.55,91.0,0.07],
+"3":[0.67,-168.0,5.345,60.0,0.083,15.0,0.19,-171.0,0.39,0.5,111.0,0.05],
+"4":[0.64,161.0,4.232,37.0,0.094,3.0,0.18,162.0,0.53,0.43,149.0,0.03],
+"5":[0.63,134.0,3.501,16.0,0.105,-10.0,0.19,135.0,0.67,0.39,-173.0,0.04],
+"6":[0.64,111.0,2.983,-5.0,0.115,-24.0,0.21,109.0,0.81,0.39,-137.0,0.07],
+"7":[0.66,86.0,2.557,-26.0,0.122,-38.0,0.24,84.0,0.96,0.42,-104.0,0.14],
+"8":[0.69,65.0,2.217,-46.0,0.129,-51.0,0.28,62.0,1.1,0.47,-76.0,0.26],
+"9":[0.73,46.0,1.932,-65.0,0.134,-65.0,0.33,42.0,1.25,0.54,-53.0,0.41],
+"10":[0.76,28.0,1.723,-84.0,0.142,-79.0,0.38,25.0,1.39,0.62,-37.0,0.6]}};
+const $=id=>document.getElementById(id), set=(id,s)=>$(id).textContent=s;
+const deg=Math.PI/180, polar=(a,b)=>[a*Math.cos(b*deg),a*Math.sin(b*deg)];
+const norm=([a,b])=>a*a+b*b, mag=z=>Math.sqrt(norm(z)), conj=([a,b])=>[a,-b];
+const mul=([a,b],[c,d])=>[a*c-b*d,a*d+b*c], scale=([a,b],s)=>[a*s,b*s];
+const sub=([a,b],[c,d])=>[a-c,b-d], plus=([a,b],[c,d])=>[a+c,b+d];
+const div=(a,b)=>scale(mul(a,conj(b)),1/norm(b)), one=[1,0], zero=[0,0];
+const db=x=>10*Math.log10(x), lin=x=>10**(x/10), fmt=(x,n=2)=>x.toFixed(n);
+const phase=([x,y])=>Math.atan2(y,x)/deg, phasor=z=>fmt(mag(z),3)+' ∠ '+fmt(phase(z),1)+'°';
+const impedance=s=>scale(div(plus(one,s),sub(one,s)),50);
+let P,curve,current,mode,axis;
+function device(row){
+ const [a,b,c,d,e,f,g,h,nf,u,v,rn]=row;
+ const s=polar(a,b),t=polar(c,d),u12=polar(e,f),l=polar(g,h),opt=polar(u,v);
+ const reverse=mul(t,u12),delta=sub(mul(s,l),reverse),A=norm(s)-norm(delta),H=sub(s,mul(delta,conj(l)));
+ const K=(1-norm(s)-norm(l)+norm(delta))/(2*mag(reverse));
+ const mu=(1-norm(s))/(mag(sub(l,mul(delta,conj(s))))+mag(reverse));
+ return {s,t,u12,l,opt,rn,nf,delta,K,mu,A,H,B:1-norm(l),T:norm(t),F:lin(nf),Q:4*rn/norm(plus(one,opt))};
+}
+function evaluate(s){
+ const load=conj(div(sub(P.l,mul(P.delta,s)),sub(one,mul(P.s,s))));
+ const D=norm(sub(one,mul(P.s,s)))-norm(sub(P.l,mul(P.delta,s)));
+ if(norm(s)>=1||D<=1e-10||norm(load)>=1) return null;
+ const G=P.T*(1-norm(s))/D,F=P.F+P.Q*norm(sub(s,P.opt))/(1-norm(s));
+ const gin=div(sub(P.s,mul(P.delta,load)),sub(one,mul(P.l,load)));
+ return {s,load,gin,G,F,gain:db(G),nf:db(F)};
+}
+function cascade(p){return db(p.F+(lin(+$('next').value)-1)/p.G)}
+function circle(nf){
+ const n=Math.max(0,(lin(nf)-P.F)/P.Q);
+ return {c:scale(P.opt,1/(1+n)),r:Math.sqrt(n*(n+1-norm(P.opt)))/(1+n)};
+}
+function margin({c,r}){
+ // Minimum gain denominator on the entire noise circle, including between phase samples.
+ return P.B-2*mul(P.H,c)[0]+P.A*(norm(c)+r*r)-2*r*mag(sub(scale(conj(c),P.A),P.H));
+}
+const directions=Array.from({length:720},(_,i)=>polar(1,i/2));
+function peakAt(nf){
+ const {c,r}=circle(nf);
+ let best=null;
+ for(const [x,y] of directions){
+  const a=c[0]+r*x,b=c[1]+r*y,m=a*a+b*b;
+  const gain=P.T*(1-m)/(P.B-2*(P.H[0]*a-P.H[1]*b)+P.A*m);
+  if(!best||gain>best.G)best={G:gain,s:[a,b]};
+ }
+ return evaluate(best.s);
+}
+function setup(){
+ const list=DATA[$('bias').value],prev=$('freq').value||'2';
+ $('freq').replaceChildren(...Object.keys(list).sort((a,b)=>a-b).map(f=>new Option(f+' GHz',f)));
+ $('freq').value=prev;
+ P=device(list[prev]);
+ let limit=60;
+ for(let i=1;i<=75;i++) if(margin(circle(P.nf+i/100))<=0){limit=Math.floor(.8*i);break}
+ curve=Array.from({length:limit+1},(_,i)=>i?peakAt(P.nf+i/100):evaluate(P.opt));
+ const target=$('target');
+ target.min=fmt(P.nf);target.max=fmt(P.nf+limit/100);
+ set('lo',target.min+' dB');set('hi',target.max+' dB');
+ const z=list[prev];
+ set('params',['S₁₁','S₂₁','S₁₂','S₂₂'].map((s,i)=>s+' = '+z[2*i]+' ∠ '+z[2*i+1]+'°').join('   ·   ')+
+  '   ·   NFmin = '+fmt(P.nf)+' dB   ·   Γopt = '+phasor(P.opt)+'   ·   Rₙ = '+fmt(50*P.rn)+' Ω');
+ select(Math.min(13,limit));
+}
+function select(i){
+ i=Math.max(0,Math.min(curve.length-1,i));
+ $('target').value=fmt(curve[i].nf);current=curve[i];mode=i?'Peak on circle':'Minimum NF';render();
+}
+function manual(s){
+ const p=evaluate(s);
+ if(!p||mag(s)>.995){
+  $('status').className='note warn';set('status','Outside the usable region. The last valid match is still selected. Choose a point inside the chart and outside the shaded area.');return;
+ }
+ current=p;mode='Manual';render();
+}
+function reset(){
+ $('bias').value='4 V · 40 mA';$('freq').value='2';$('next').value='8';
+ $('inBranch').value=$('outBranch').value='1';setup();
+}
+function render(){
+ const p=current,base=curve[0],gain=p.gain-base.gain,stable=P.K>1&&mag(P.delta)<1;
+ const value=(id,x)=>$(id).innerHTML=fmt(x)+' <i>dB</i>';
+ value('ga',p.gain);value('nf',p.nf);value('cascade',cascade(p));set('k',fmt(P.K,3));
+ set('condition',stable?'Unconditionally stable':'Conditionally stable');$('condition').className=stable?'ok':'warn';
+ set('delta',(gain>=0?'+':'')+fmt(gain)+' dB vs. Γopt');set('min','Minimum '+fmt(P.nf)+' dB');
+ set('stage','Receiver NF '+fmt(+$('next').value,1)+' dB');set('nextVal',fmt(+$('next').value,1)+' dB');
+ set('targetVal',fmt(+$('target').value)+' dB');set('mode',mode);
+ $('minN').setAttribute('aria-pressed',mode==='Minimum NF');$('peak').setAttribute('aria-pressed',mode==='Peak on circle');
+ set('test','μ = '+fmt(P.mu,3)+'   ·   |Δ| = '+fmt(mag(P.delta),3)+'   ·   |Γin| = '+fmt(mag(p.gin),3)+'   ·   |Γout| = '+fmt(mag(p.load),3));
+ set('source','Γₛ = '+phasor(p.s)+'   ·   Γₗ = '+phasor(p.load));
+ $('compare').innerHTML=[['Selected',p],['Minimum NF',base],['50 Ω source',evaluate(zero)]].map(([name,t],i)=>
+  '<tr class="'+(i?'':'chosen')+'"><td>'+name+'</td><td>'+fmt(t.gain)+'</td><td>'+fmt(t.nf)+'</td><td>'+fmt(cascade(t))+'</td></tr>').join('');
+ const diff=cascade(p)-cascade(base),risky=mag(p.gin)>=1||mag(p.load)>.95;
+ $('status').className='note'+(risky?' warn':'');
+ set('status',risky?(mag(p.gin)>=1?'|Γin| ≥ 1 with this load. Check stability before using this match.':'The load is near the stability boundary. Gain is highly sensitive to the match.'):
+  mode==='Minimum NF'?'Γopt gives the lowest LNA noise figure. Raise the target NF to explore the gain trade-off.':
+  'Compared with Γopt, the cascade noise figure '+(Math.abs(diff)<.005?'is unchanged to 0.01 dB.':(diff<0?'falls':'rises')+' by '+fmt(Math.abs(diff))+' dB.'));
+ drawSmith(p);drawCurve(p);network('in',p.s);network('out',p.load);
+}
+// The impedance is viewed from the transistor toward a 50 ohm termination.
+function match(s,branch,f){
+ const [R,X]=impedance(s),r=R/50,x=X/50,w=2*Math.PI*f*1e9;
+ let b,t;
+ if(r<=1){
+  b=branch*Math.sqrt(1/r-1); t=x+r*b;
+ }else{
+  const g=r/(r*r+x*x);
+  t=branch*Math.sqrt(1/g-1);b=g*t-x/(r*r+x*x);
+ }
+ const series=Math.abs(t)<1e-10?null:t>0?['L',50*t/w*1e9]:['C',-1e12/(w*50*t)];
+ const shunt=Math.abs(b)<1e-10?null:b>0?['C',b/(50*w)*1e12]:['L',-50e9/(w*b)];
+ return {R,X,series,shunt,atPort:r<=1,t,b};
+}
+const component=v=>v?(+v[1].toPrecision(4))+(v[0]==='L'?' nH':' pF'):'';
+function network(side,s){
+ const input=side==='in',m=match(s,+$(side+'Branch').value,+$('freq').value);
+ const x=(m.atPort===input)?100:320;
+ function symbol(part){
+  return !part?'<path d="M-30 0H30"/>':part[0]==='L'?
+   '<path d="M-30 0H-24 q6 -19 12 0 q6 -19 12 0 q6 -19 12 0 q6 -19 12 0 H30"/>':
+   '<path d="M-30 0H-4 M4 0H30 M-4 -12V12 M4 -12V12"/>';
+ }
+ const lead='<path d="M52 42H180 M240 42H368"/><circle cx="49" cy="42" r="3"/><circle cx="371" cy="42" r="3"/>';
+ const shunt=m.shunt?'<circle cx="'+x+'" cy="42" r="3" fill="#006e67"/><g transform="translate('+x+' 72) rotate(90)">'+symbol(m.shunt)+'</g><path d="M'+(x-12)+' 103h24m-20 5h16m-12 5h8"/>':'';
+ const label=(x,y,str,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+str+'</text>';
+ const svg='<svg class="chart" viewBox="0 0 420 124" role="img" aria-label="'+(input?'Input':'Output')+' match, '+(m.series?'series '+component(m.series):'direct series path')+(m.shunt?', shunt '+component(m.shunt)+(m.atPort?' at 50 ohms':' at device'):'')+'">'+
+  '<g fill="none" stroke="#006e67" stroke-width="2.4" stroke-linecap="round">'+lead+'<g transform="translate(210 42)">'+symbol(m.series)+'</g>'+shunt+'</g>'+
+  '<g font-size="14" fill="#4e667a">'+label(39,47,input?'50 Ω':'Out','end')+label(381,47,input?'In':'50 Ω','start')+'</g>'+
+  '<g font-size="15" font-weight="600" fill="#122c42">'+label(210,19,m.series?component(m.series):'Direct')+label(x===100?120:300,77,component(m.shunt),x===100?'start':'end')+'</g></svg>';
+ $(side+'Net').innerHTML=svg+'<div class="values"><b>'+(input?'Zₛ':'Zₗ')+' = '+fmt(m.R)+(m.X<0?' − j':' + j')+fmt(Math.abs(m.X))+' Ω</b><span>'+(m.shunt?'Shunt at '+(m.atPort?'50 Ω port':'transistor'):'No shunt element')+'</span></div>';
+}
+const ink='#122c42',teal='#007b71',rust='#b45316',blue='#365fb6';
+function line(x1,y1,x2,y2,col,w=1){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="'+w+'"/>'}
+function dot(x,y,r,style){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" '+style+'/>'}
+function label(x,y,s,anchor='middle',size=12,color='#536e80'){
+ return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'" fill="'+color+'">'+s+'</text>';
+}
+const X=a=>200+171*a,Y=b=>200-171*b;
+function ring(z,r,style){return dot(X(z[0]),Y(z[1]),171*r,style)}
+const gridLines=(()=>{
+ let lines=line(29,200,371,200,'#a1b7c5'),labels='';
+ for(const r of [.1,.2,.3,.5,.7,1,1.5,2,3,5,10]){
+  const strong=[.2,.5,1,2,5].includes(r);
+  const style='fill="none" stroke="'+(strong?'#abc2cd':'#dfebef')+'"';
+  lines+=ring([r/(1+r),0],1/(1+r),style);
+  if(strong)labels+=label(X((r-1)/(r+1))+4,195,r,'start',11);
+  for(const sign of [1,-1]){
+   lines+=ring([1,sign/r],1/r,style);
+   if(strong){
+    const u=div([-1,sign*r],[1,sign*r]);
+    labels+=label(X(1.103*u[0]),Y(1.103*u[1])+4,(sign===1?'+':'−')+r,'middle',12);
+   }
+  }
+ }
+ return '<defs><clipPath id="unit">'+ring(zero,1,'')+'</clipPath></defs>'+ring(zero,1,'fill="#f9fcfd"')+
+  '<g clip-path="url(#unit)">'+lines+'</g>'+labels+ring(zero,1,'stroke="#89a6b6" fill="none" stroke-width="1.3"')+label(18,204,'0')+label(383,204,'∞','middle',17);
+})();
+function marker(x,y){return dot(x,y,9,'fill="#122c42" fill-opacity=".14"')+dot(x,y,6.2,'fill="#122c42" stroke="white" stroke-width="2.2"')}
+function diamond(x,y){return '<path d="M'+x+' '+(y-7)+'l7 7-7 7-7-7z" stroke="white" stroke-width="1.4" fill="'+rust+'"/>'}
+function drawSmith(p){
+ const n=circle(p.nf),q=P.T/p.G,w=P.A+q,c=scale(conj(P.H),1/w);
+ const r=Math.sqrt(Math.max(0,norm(c)-(P.B-q)/w)),bound=scale(conj(P.H),1/P.A);
+ const rb=Math.sqrt(Math.max(0,norm(bound)-P.B/P.A)),show=mag(bound)-rb<1;
+ $('limit').style.display=show?'flex':'none';
+ $('smith').innerHTML=gridLines+'<g clip-path="url(#unit)">'+
+  (show?ring(bound,rb,'fill="#f09f87" fill-opacity=".33" stroke="#c76545" stroke-width="1.4"'):'')+
+  ring(c,r,'fill="none" stroke="'+blue+'" stroke-dasharray="6 4" stroke-width="2.3"')+
+  ring(n.c,n.r,'fill="#007b71" fill-opacity=".065" stroke="'+teal+'" stroke-width="2.45"')+
+  line(200,200,X(p.s[0]),Y(p.s[1]),'#385973',1.3)+'</g>'+
+  diamond(X(P.opt[0]),Y(P.opt[1]))+marker(X(p.s[0]),Y(p.s[1]));
+}
+function drawCurve(p){
+ const gains=curve.map(t=>t.gain),lo=Math.floor(Math.min(p.gain,...gains)-.25),hi=Math.ceil(Math.max(p.gain,...gains)+.25);
+ const end=curve[curve.length-1].nf,max=Math.max(end,p.nf);
+ const x=a=>51+310*(a-P.nf)/(max-P.nf),y=b=>195-165*(b-lo)/(hi-lo);
+ axis={max,end};
+ let svg=label(5,15,'Available gain (dB)','start',12,ink)+label(206,232,'Noise figure (dB)','middle',12,ink);
+ for(let i=0;i<=4;i++){
+  const g=lo+i*(hi-lo)/4,yy=y(g),n=P.nf+i*(max-P.nf)/4,xx=x(n);
+  svg+=line(51,yy,361,yy,'#dbe6ec')+label(43,yy+4,fmt(g,1),'end');
+  svg+=line(xx,30,xx,195,'#e6eef1')+label(xx,212,fmt(n,max-P.nf<.1?3:2));
+ }
+ const path=curve.map((t,i)=>(i?'L':'M')+fmt(x(t.nf))+' '+fmt(y(t.gain))).join('');
+ svg+='<defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#007b71" stop-opacity=".17"/><stop offset="1" stop-color="#007b71" stop-opacity=".01"/></linearGradient></defs>'+
+  '<path d="'+path+'V195 H51Z" fill="url(#fill)"/><path d="'+path+'" fill="none" stroke="'+teal+'" stroke-width="2.6"/>';
+ const a=x(p.nf),b=y(p.gain);
+ svg+='<path d="M51 '+b+'H'+a+'V195" fill="none" stroke="#637d93" stroke-dasharray="4 4"/>'+
+  diamond(51,y(curve[0].gain))+marker(a,b);
+ $('curve').innerHTML=svg;
+}
+function point(event){
+ const svg=event.currentTarget;
+ return new DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+}
+function drag(e){
+ const {x,y}=point(e);manual([(x-200)/171,(200-y)/171]);
+}
+$('smith').onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);drag(e)};
+$('smith').onpointermove=e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))drag(e)};
+$('smith').onkeydown=e=>{
+ const d={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+ if(d){e.preventDefault();manual(plus(current.s,scale(d,e.shiftKey ? .05 : .005)))}
+};
+$('curve').onclick=e=>{
+ const {x}=point(e);select(Math.round((x-51)/310*(axis.max-P.nf)*100));
+};
+function downloadCSV(name,rows){
+ const csv=rows.map(r=>r.join(',')).join('\r\n')+'\r\n';
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='ATF34143_'+$('bias').value.replace(/[^A-Za-z0-9]/g,'')+'_'+$('freq').value+'GHz_'+name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+$('csv').onclick=()=>{
+ const rows=[['case','bias','frequency_GHz','gamma_s_real','gamma_s_imag','gamma_l_real','gamma_l_imag','available_gain_dB','noise_figure_dB','receiver_nf_dB','cascade_nf_dB','K','mu','delta_mag','gamma_in_mag','input_series','input_shunt','input_shunt_at','output_series','output_shunt','output_shunt_at']];
+ function parts(side,s){
+  const m=match(s,+$(side+'Branch').value,+$('freq').value);
+  return [component(m.series),component(m.shunt),m.shunt?(m.atPort?'50 ohms':'device'):''];
+ }
+ function add(tag,t){rows.push([tag,$('bias').value,$('freq').value,...t.s,...t.load,t.gain,t.nf,$('next').value,cascade(t),P.K,P.mu,mag(P.delta),mag(t.gin),...parts('in',t.s),...parts('out',t.load)])}
+ add('selected',current);add('minimum NF',curve[0]);add('50 ohm source',evaluate(zero));curve.forEach(t=>add('circle peak',t));downloadCSV('design',rows);
+};
+$('grid').onclick=()=>{
+ const rows=[['gamma_real','gamma_imag','available_gain_db','noise_figure_db']];
+ for(let a=-50;a<=50;a++) for(let b=-50;b<=50;b++){
+  if(a*a+b*b>=2500)continue;
+  const p=evaluate([a*.019,b*.019]);if(p)rows.push([...p.s,p.gain,p.nf]);
+ }
+ downloadCSV('grid',rows);
+};
+$('bias').replaceChildren(...Object.keys(DATA).map(s=>new Option(s,s)));
+$('bias').onchange=$('freq').onchange=setup;
+$('target').oninput=$('peak').onclick=()=>select(Math.round((+$('target').value-P.nf)*100));
+$('minN').onclick=()=>{current=curve[0];mode='Minimum NF';render()};$('zero').onclick=()=>manual(zero);
+$('next').oninput=$('inBranch').onchange=$('outBranch').onchange=render;
+$('reset').onclick=reset;$('read').onclick=()=>$('method').open=true;
+reset();
+</script>
+</body>
+</html>
