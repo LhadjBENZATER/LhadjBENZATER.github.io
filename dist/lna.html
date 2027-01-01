@@ -119,6 +119,7 @@ html{scroll-padding-top:12px}
 <figure><svg class="chart" id="curve" viewBox="0 0 380 236" role="img" aria-label="Peak available gain on sampled constant noise figure circles"></svg></figure>
 <table aria-label="Comparison in decibels"><thead><tr><th>Match · dB</th><th>Gain</th><th>NF</th><th>Cascade</th></tr></thead><tbody id="compare"></tbody></table>
 <p class="note" id="status"></p>
+<p class="hint"><a id="idealSense" href="https://lhadjbenzater.github.io/rf-sensing.html">Test this ideal match in the RF sensing explorer</a></p>
 </section>
 </div>
 <section class="panel" id="matching">
@@ -169,6 +170,7 @@ html{scroll-padding-top:12px}
 <div class="scrolltable"><table class="compareTable" aria-label="Cumulative effect of matching components"><thead><tr><th>Model</th><th>Gain</th><th>NF</th><th>Cascade NF</th><th>RL in</th><th>RL out</th><th>K</th></tr></thead><tbody id="steps"></tbody></table></div>
 <p class="hint">Each row adds one effect to the preceding row. Gain is transducer gain. Return losses (RL), gain and noise figures are in dB.</p>
 <p class="note" id="practicalStatus" role="status"></p>
+<p class="hint"><a id="practicalSense" href="https://lhadjbenzater.github.io/rf-sensing.html">Test this practical design in the RF sensing explorer</a></p>
 </div>
 </div>
 </div>
@@ -206,7 +208,7 @@ html{scroll-padding-top:12px}
 <p>Each trial uses independent uniform offsets for L and C with fixed seed 24681357. The ranges are linearly interpolated sample percentiles over all finite trials, including those outside the targets. Invalid trials count as failures. The local checks require passive terminations, |Γin| and |Γout| below unity, and the expected reactance signs. The K and |Δ| test is separate and applies only at the chosen frequency. No device spread, PCB coupling, distributed traces, vendor models or EM data are included.</p>
 <p>Read the <a href="https://lhadjbenzater.github.io/papers/p04.html">journal article</a> and the <a href="https://lhadjbenzater.github.io/papers/p09.html">IC2EM paper</a>. The <a href="https://doi.org/10.5281/zenodo.24430034">MATLAB release</a> uses RF routines by <a href="https://www.ece.rutgers.edu/~orfanidi/ewa/">Sophocles J. Orfanidis</a>. This page implements the equations in JavaScript.</p>
 </details>
-<footer class="row"><span>Hadj Abdelkader Benzater · Telecommunications Lab, EMP</span><a href="https://lhadjbenzater.github.io/#software">← Back to Software</a></footer>
+<footer class="row"><span>Hadj Abdelkader Benzater · Telecommunications Lab, EMP</span><a href="https://lhadjbenzater.github.io/lab.html">Telecommunications Lab</a><a href="https://lhadjbenzater.github.io/#software">Back to Software</a></footer>
 </main>
 <script>
 'use strict';
@@ -366,6 +368,15 @@ function reset(){
  $('bias').value='4 V · 40 mA';$('freq').value='2';$('next').value='8';
  $('inBranch').value=$('outBranch').value='1';setup();
 }
+function sensingLink(id,design,mode){
+ const el=$(id);
+ const usable=design&&Number.isFinite(design.gain)&&Number.isFinite(design.nf)&&
+    design.gain>=-10&&design.gain<=40&&design.nf>=0&&design.nf<=25;
+ el.hidden=!usable;
+ if(!usable){el.removeAttribute('href');return}
+ const params=new URLSearchParams({from:mode,gain:design.gain.toFixed(2),nf:design.nf.toFixed(2),backend:$('next').value,loss:0});
+ el.href='https://lhadjbenzater.github.io/rf-sensing.html?'+params.toString();
+}
 function render(){
  const p=current,base=curve[0],gain=p.gain-base.gain,stable=P.K>1&&mag(P.delta)<1;
  const value=(id,x)=>$(id).innerHTML=fmt(x)+' <i>dB</i>';
@@ -380,6 +391,7 @@ function render(){
  $('compare').innerHTML=[['Selected',p],['Minimum NF',base],['50 Ω source',evaluate(zero)]].map(([name,t],i)=>
   '<tr class="'+(i?'':'chosen')+'"><td>'+name+'</td><td>'+fmt(t.gain)+'</td><td>'+fmt(t.nf)+'</td><td>'+fmt(cascade(t))+'</td></tr>').join('');
  const diff=cascade(p)-cascade(base),risky=mag(p.gin)>=1||mag(p.load)>.95;
+ sensingLink('idealSense',risky?null:p,'ideal');
  $('status').className='note'+(risky?' warn':'');
  set('status',risky?(mag(p.gin)>=1?'|Γin| ≥ 1 with this load. Check stability before using this match.':'The load is near the stability boundary. Gain is highly sensitive to the match.'):
   mode==='Minimum NF'?'Γopt gives the lowest LNA noise figure. Raise the target NF to explore the gain trade-off.':
@@ -595,6 +607,7 @@ function showSteps(rows){
  $('steps').innerHTML=rows.map((p,i)=>'<tr><td>'+rowNames[i]+'</td>'+
   cells(['Gain','NF','Cascade NF','RL in','RL out','K'],p?[outNum(p.gain),outNum(p.nf),outNum(p.total),outNum(p.rlin,1),outNum(p.rlout,1),outNum(p.K)]:Array(6).fill('—'))+'</tr>').join('');
  const a=rows[0],p=rows[3];
+ sensingLink('practicalSense',p&&a&&p.local&&!p.reversed?p:null,'practical');
  ['gain','nf','total'].forEach((k,i)=>set(['quickGain','quickNF','quickTotal'][i],p?fmt(p[k])+' dB':'—'));
  const message=$('practicalStatus');
  if(!p||!a){message.className='note warn';message.textContent='No valid comparison. Review the component model.';return}
