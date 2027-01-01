@@ -341,8 +341,16 @@ def change(file,a,b):
  assert a in s,a
  path.write_text(s.replace(a,b,1))
 change('edit.html','<main>','<main><p><a class="link" href="papers/files.html">Add manuscripts, MATLAB code, data or graphics</a></p>')
-# Keep the interactive example and supporting dataset together in Software.
+# The playground is self-contained so the same file also works offline.
+shutil.copyfile(src / 'playground.html', out / 'playground.html')
+# List the labs and the supporting dataset together in Software.
 resources = f"""<div class="ccss-resources">
+<article id="compressed-sensing-playground">
+<div class="soft-label">Interactive lab</div>
+<h3><a href="playground.html">Compressed Sensing Playground</a></h3>
+<p>Compare OMP, SOMP, CoSaMP, SP and MRMP on the same sparse signal. Vary the compression ratio, noise and receiver phases, then export paired Monte Carlo results.</p>
+<div class="soft-links"><a href="playground.html">Open playground</a><a href="playground.html" download="Compressed_Sensing_Playground.html">Save offline copy</a></div>
+</article>
 <article id="mrmp-simulator">
 <div class="soft-label">Interactive demo</div>
 <h3><a href="{mrmp_simulator}">MRMP Interactive Simulator</a></h3>
@@ -363,14 +371,14 @@ home_file.write_text(home_html[:software_end] + resources + '\n' + home_html[sof
 with (out / 'style.css').open('a') as style:
  style.write("""
 #software{row-gap:30px}
-#software .ccss-resources{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 4%;padding-top:28px;border-top:1px solid #cfdee2}
+#software .ccss-resources{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 3%;padding-top:28px;border-top:1px solid #cfdee2}
 #software .ccss-resources article{display:flex;flex-direction:column;align-items:flex-start;min-width:0;scroll-margin-top:100px}
 #software .ccss-resources h3{margin:8px 0 0;font-size:clamp(1.25rem,2vw,1.55rem);line-height:1.25}
 #software .ccss-resources h3 a{color:inherit;text-decoration:none}
 #software .ccss-resources h3 a:hover{text-decoration:underline}
 #software .ccss-resources p{margin:12px 0 16px}
 #software .ccss-resources .soft-links{margin-top:auto}
-@media(max-width:850px){#software .ccss-resources{grid-template-columns:1fr}}
+@media(max-width:940px){#software .ccss-resources{grid-template-columns:1fr}}
 """)
 change('index.html','<h2>Publications</h2>','<h2>Publications</h2><p><a style="color:#006962" href="papers/">Browse all papers and resources</a> &nbsp; · &nbsp; <a style="color:#006962" download href="papers/all.bib">Download BibTeX collection</a></p><p><small>Excluded from publication totals · <a href="papers/p08.html">ITC 2024 submission awaiting verification</a></small></p>')
 
