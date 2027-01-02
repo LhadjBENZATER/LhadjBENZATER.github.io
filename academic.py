@@ -311,6 +311,9 @@ def produce():
     home.write_text(text)
     with (SITE/'style.css').open('a') as css:
         css.write('\nsection.profile-links.wrap{display:flex;gap:12px 30px;flex-wrap:wrap;align-items:center;padding-block:18px;border-bottom:1px solid #c8dadd}section.profile-links a{color:#006962;font-weight:650;text-underline-offset:4px;font-size:1rem}\n')
+    from research_atlas import connect
+    connect(SITE,records)
+    new.extend((file,) for file in ('studio.html','map.html','sdr.html'))
     xml=SITE/'sitemap.xml'
     ET.register_namespace('','http://www.sitemaps.org/schemas/sitemap/0.9')
     tree=ET.parse(xml)
@@ -392,6 +395,8 @@ def browser_checks():
         assert t.inner_text('#n0')=='63 / 64'
         assert t.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         print('CA-CFAR calibration, beam pattern, grid selection and CSV passed.')
+        from research_atlas import check as check_suite
+        check_suite(t,goto)
         br.close();server.shutdown()
         assert not errors,errors
         print('Homepage, publications, citation filters and mobile layouts passed.')
