@@ -69,6 +69,7 @@ STUDIO=r"""
 <a id="explore" class="small" href="../benchmark.html">Open Benchmark Explorer ↗</a></div>
 <div id="yourdata" hidden>
 <h2>Numeric series</h2><p class="foot">Use a header followed by 2–2,000 rows. The first field is x and the next one to three are y. Separate fields with commas. Use distinct x values.</p>
+<details><summary>Import a lab export</summary><p class="foot">Choose the main CSV export from any of the nine lab simulators or the SDR gain sweep. The figure tool selects the data columns automatically. If a file contains several methods or steps, use the view selector.</p></details>
 <label>Local CSV<input type="file" id="numeric" accept=".csv,text/csv"></label>
 <label>Or paste data<textarea id="paste" rows="7" spellcheck="false">SNR (dB),Series 1,Series 2
 -15,0.11,0.15
@@ -76,6 +77,7 @@ STUDIO=r"""
 -5,0.55,0.63
 0,0.76,0.82
 5,0.9,0.98</textarea></label>
+<label id="viewControl" hidden>Lab view<select id="view"></select></label>
 <label>Y-axis label<input id="ylabel" maxlength="25" value="Response"></label>
 <button class="primary" id="apply">Plot data</button><p class="foot">The initial values are a formatting example. Replace them with your data.</p>
 </div>
@@ -262,7 +264,7 @@ function check(ok,msg){if(!ok)throw Error(msg)}
 function parse(text){
  check(text.length<=2*1024*1024,'Choose a CSV smaller than 2 MB.');
  const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
- check(lines.length>=2&&lines.length<=2001,'Supply a header and up to 2,000 rows.');
+ check(lines.length>=2&&lines.length<=20001,'Supply a header and up to 20,000 rows.');
  return lines.map((s,i)=>{
   let line=[],a='',quote=false;
   for(let j=0;j<s.length;j++){
@@ -306,7 +308,7 @@ function numeric(text){
  check(names.length>=2&&names.length<=4&&names.every(n=>n&&n.length<=24&&!/^[=+@-]/.test(n)),'Use 2 to 4 columns with short descriptive headers up to 24 characters.');
  names=names.map(n=>clean(n,24));
  check(new Set(names).size===names.length,'Choose distinct column names.');
- check(rows.length>=2,'At least two x values are required.');
+ check(rows.length>=2&&rows.length<=2000,'Each plot needs 2 to 2,000 distinct x values.');
  rows=rows.map((r,i)=>{
   check(r.length===names.length&&r.every(v=>/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(v)&&Number.isFinite(+v)&&Math.abs(+v)<=1e100&&(Number(v)===0||Math.abs(+v)>=1e-100)),'Check the numeric fields on line '+(i+2)+'.');
   return r.map(Number);
@@ -350,9 +352,10 @@ function data(){
   d.headers=[d.xLabel,...d.names];d.exactRows=d.x.map((v,k)=>[v,...d.ys.map(a=>a[k])]);d.rows=d.exactRows.map(r=>r.map(tick));
   d.summary=d.x.length+' observations per series. Range of '+d.xLabel+' from '+tick(d.x[0])+' to '+tick(d.x.at(-1))+'.';
   d.settings=d.names.length+' numeric series. Rows ordered by ascending '+d.xLabel+'.';
-  d.notes=['Each point is one row of the supplied CSV. The summary uses an unweighted arithmetic mean.',
+  d.notes=['The summary uses an unweighted arithmetic mean of the plotted points.',
    'Connecting lines only guide the eye. The measurements and units have not been independently verified.',
    'Retain the original CSV and acquisition conditions when reporting these data.'];
+  if(series.annotation)d.notes.push(series.annotation);
   d.source=series.origin||'Local input. No data were sent to the website.';d.credit='Generated locally with the Telecommunications Lab figure tool.';
   return d;
  }
@@ -393,7 +396,7 @@ function render(){
  if(mode==='custom'&&!series){el('output').hidden=true;model=null;return}
  try{
   const d=data();model=d;el('output').hidden=false;el('error').textContent='';
-  el('tag').textContent=d.bench?'CCSS v0.1.0 · '+val('scenario')+' · M = '+val('m'):'Local numeric data';
+  el('tag').textContent=d.group?d.group:d.bench?'CCSS v0.1.0 · '+val('scenario')+' · M = '+val('m'):'Local numeric data';
   el('drawing').innerHTML=toSVG(d);
   el('grid').innerHTML='<thead><tr>'+d.headers.map(v=>'<th scope="col">'+xml(v)+'</th>').join('')+'</tr></thead><tbody>'+d.rows.map(r=>'<tr'+(d.bench&&+r[0]===+val('snr')?' class="selected"':'')+'>'+r.map(v=>'<td>'+xml(v)+'</td>').join('')+'</tr>').join('')+'</tbody>';
   el('reading').textContent=d.summary;
@@ -427,16 +430,110 @@ el('example').onclick=()=>{
  let demo=[required.join(','),...snrs.flatMap(s=>db.truth.map((_,i)=>['test',i,m,sc,s,'0 1 2 3 4 5'].join(',')))].join('\n');
  own=predictions(demo,m,sc);el('alias').value='Fixed bins 0-5';source='Example only. The same bins 0 through 5 are predicted for every trial.';render();
 };
+function labCSV(text){
+ const [h,...r]=parse(text),has=(...k)=>k.every(n=>h.includes(n)),at=(row,k)=>row[h.indexOf(k)];
+ const getNum=(row,k)=>{const s=at(row,k);check(s&&Number.isFinite(Number(s)),'Invalid or missing value in '+k+'.');return Number(s)};
+ const unique=(field,rows=r)=>[...new Set(rows.map(v=>at(v,field)))];
+ const descriptor=keys=>keys.map(k=>{const vs=unique(k);check(vs.length===1&&vs[0],'Use a single '+k+' setting.');return k+'='+clean(vs[0],18)}).join('  ');
+ const pack=(group,name,y,headers,rows,note,extra='')=>{
+  check(rows.length>=2,'This selection needs at least two numeric points.');
+  const csv=[headers.join(','),...rows.map(a=>a.join(','))].join('\n');
+  const plot=numeric(csv);
+  return {...plot,group:clean(group,52),defaultTitle:clean(name,52),ylabel:y,origin:clean('Local CSV / '+name+'. '+note,90),annotation:clean(extra,96)};
+ };
+ const simple=(name,y,headers,cols,opts,rows=r,extra='')=>[pack(name,name,y,headers,rows.map(a=>cols.map(k=>getNum(a,k))),descriptor(opts),extra)];
+ if(has('angle_deg','selected_db','full_db','active_elements','steer_deg','spacing_wavelengths','cut_deg')){
+  const z=simple('Planar array pattern','Response (dB)',['Angle (deg)','Selected','Full grid'],['angle_deg','selected_db','full_db'],['active_elements','steer_deg','cut_deg']);
+  z[0].annotation='Grid spacing '+getNum(r[0],'spacing_wavelengths')+' wavelengths. Both patterns normalized at the steering angle.';return z;
+ }
+ if(has('cell','power_linear','threshold_linear','pfa_local','pd_if_signal','nominal_pfa')){
+  const inside=r.filter(a=>at(a,'threshold_linear')!=='');
+  const detail=descriptor(['snr_db','step_db','seed','nominal_pfa']);
+  const note='Only complete training windows. '+descriptor(['training_per_side','guards_per_side']);
+  return [pack('Power and threshold','CA-CFAR power and threshold','Linear power',['Cell','Power','Threshold'],inside.map(a=>['cell','power_linear','threshold_linear'].map(k=>getNum(a,k))),detail,note),
+    pack('Detection and false alarm','CA-CFAR probabilities','Probability',['Cell','Detection','False alarm'],inside.map(a=>['cell','pd_if_signal','pfa_local'].map(k=>getNum(a,k))),detail,note)];
+ }
+ if(has('version','case','method','original','vds','snr_db','metric','paired_se')){
+  const z=simple('CCSS-Benchmark','Score',['SNR (dB)','Original','VDS'],['snr_db','original','vds'],['case','m','method','metric']);
+  z[0].annotation='Reference data DOI 10.5281/zenodo.25846617, H. A. Benzater (CC BY 4.0). Local export.';return z;
+ }
+ if(has('snr_db','solver','case','f1_raw','f1_vds','trials')){
+  return unique('solver').flatMap(method=>unique('case').map(c=>{
+   const rows=r.filter(v=>at(v,'solver')===method&&at(v,'case')===c);
+   return pack(method+' / '+c,'CCSS-Toolbox phase study','Support F1',['SNR (dB)','Original','VDS'],rows.map(v=>['snr_db','f1_raw','f1_vds'].map(k=>getNum(v,k))),method+' / '+c+' / '+at(rows[0],'trials')+' paired trials','Toolbox DOI 10.5281/zenodo.25845846. This study uses different trials from CCSS-Benchmark.');
+  }));
+ }
+ if(has('theory_dB','simulated_dB','record','phase_deg','rho','output_index')){
+  const rows=r.filter(a=>at(a,'record')==='sweep'&&at(a,'theory_dB')!=='-Inf'&&at(a,'simulated_dB')!=='-Inf');
+  return simple('Virtual data synthesis','SNR gain (dB)',['Phase (deg)','Theory','Simulation'],['phase_deg','theory_dB','simulated_dB'],['L','output_index','rho','seed'],rows,'Finite phase-sweep values only. Exact signal nulls at minus infinity are excluded.');
+ }
+ if(has('antenna_dBm','pd','path','lna_gain_dB','bandwidth_MHz','actual_pfa')){
+  const points=new Map();
+  for(const a of r){
+    const x=getNum(a,'antenna_dBm'),k=at(a,'path');check(['withLna','bypass'].includes(k),'Unknown receiver path.');
+    if(!points.has(x))points.set(x,new Map());
+    check(!points.get(x).has(k),'Duplicate input power on a receiver path.');points.get(x).set(k,getNum(a,'pd'));
+  }
+  return [pack('Detection','RF front-end comparison','Detection probability',['Input power (dBm)','With LNA','Bypass'],Array.from(points,([x,v])=>[x,v.get('withLna'),v.get('bypass')]),descriptor(['bandwidth_MHz','lna_gain_dB','lna_nf_dB']),descriptor(['receiver_nf_dB','target_pfa_pct','complex_samples']))];
+ }
+ if(has('bin','input','vds','score','step','residual_fro','threshold','snr_db')){
+  const groups=new Map();
+  for(const a of r){
+   const key=(getNum(a,'vds')?'VDS':'Original')+' / step '+getNum(a,'step')+' / input '+getNum(a,'input');
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push([getNum(a,'bin'),getNum(a,'score')]);
+  }
+  const info=descriptor(['trial','m','snr_db','case']);
+  return Array.from(groups,([group,rows])=>pack(group,'MRMP / '+group,'Selection score',['Bin','Score'],rows,info,'Single test frame. Scores refer to the specified input and iteration.'));
+ }
+ if(has('truth_rms_by_bin','estimated_rms_by_bin','method','f1','trial','inputs')){
+  const info=descriptor(['M','K','snr_db','seed']);
+  if(at(r[0],'truth_rms_by_bin'))return r.map(a=>{
+    const key=at(a,'method')+' / '+at(a,'inputs'),truth=at(a,'truth_rms_by_bin').split(' '),fitted=at(a,'estimated_rms_by_bin').split(' ');
+    check(truth.length===fitted.length,'Unequal bin counts.');
+    return pack(key,'Playground / '+key,'RMS amplitude',['Bin','Truth','Estimate'],truth.map((v,i)=>[i,v,fitted[i]]),info,'One simulated frame. The Playground uses its own draws.');
+  });
+  return unique('method').map(method=>{
+    const grouped=new Map();
+    for(const a of r.filter(v=>at(v,'method')===method)){
+      const x=getNum(a,'trial'),k=at(a,'inputs');if(!grouped.has(x))grouped.set(x,new Map());
+      check(!grouped.get(x).has(k),'Duplicate trial.');grouped.get(x).set(k,getNum(a,'f1'));
+    }
+    return pack(method,'Playground / '+method,'Support F1',['Trial','Original','VDS'],Array.from(grouped,([x,v])=>[x,v.get('Original'),v.get('VDS')]),info,'Monte Carlo trial scores. The Playground uses its own draws.');
+  });
+ }
+ if(has('case','bias','frequency_GHz','noise_figure_dB','available_gain_dB','cascade_nf_dB')){
+  const points=r.filter(a=>at(a,'case')==='circle peak'),info=descriptor(['frequency_GHz','bias']);
+  return [pack('Gain','LNA design curve','Available gain (dB)',['Noise figure (dB)','Available gain'],points.map(a=>[getNum(a,'noise_figure_dB'),getNum(a,'available_gain_dB')]),info,'Samples of the peak-gain design curve. Discrete comparison cases are excluded.')];
+ }
+ if(has('LNA gain (dB)','Cascaded NF (dB)','Bypass NF (dB)'))return simple('SDR gain sweep','Noise figure (dB)',h,h,[],r,'Model estimates from the receive-chain planning tool. These values are not hardware measurements.');
+ return null;
+}
+function chooseLab(){
+ const item=views[+val('view')];series=item;el('title').value=item.defaultTitle;el('ylabel').value=item.ylabel;render();
+}
+let views=null;
+el('view').onchange=chooseLab;
+
 const sample=val('paste');
 function apply(){
- try{series=numeric(val('paste'));series.origin=val('paste')===sample?'Illustrative values from the plotting example.':'User-supplied numeric data. No measurements were uploaded.';render()}catch(e){series=null;invalidate(e.message)}
+ el('viewControl').hidden=true;
+ try{
+  views=labCSV(val('paste'));
+  if(views){
+    el('view').replaceChildren(...views.map((a,i)=>new Option(a.group,i)));
+    el('viewControl').hidden=views.length<2;
+    chooseLab();return;
+  }
+  if(series&&series.group){el('title').value='';el('ylabel').value='Response'}
+  series=numeric(val('paste'));series.origin=val('paste')===sample?'Illustrative values from the plotting example.':'User-supplied numeric data. No measurements were uploaded.';render()}catch(e){series=null;invalidate(e.message)}
 }
-el('paste').oninput=()=>{revision++;series=null;invalidate('Select Plot data to refresh the figure.')};
+el('paste').oninput=()=>{revision++;if(series&&series.group){el('title').value='';el('ylabel').value='Response'}el('viewControl').hidden=true;series=null;invalidate('Select Plot data to refresh the figure.')};
 el('apply').onclick=apply;
 for(const id of ['submissionFile','numeric'])el(id).onchange=async()=>{
  const f=el(id).files[0];if(!f)return;
  const ticket=++revision;const incoming=id==='submissionFile';
- if(incoming)own=null;else series=null;
+ if(incoming)own=null;else{el('title').value='';el('ylabel').value='Response';el('viewControl').hidden=true;series=null}
  invalidate('Checking file…');
  try{
   check(f.size<=2097152,'File exceeds 2 MB. Use one experiment per CSV.');
@@ -470,7 +567,15 @@ def build(out):
     hook="""const studio=document.getElementById('studio');
 function follow(){const params=new URLSearchParams();for(const id of ['method','scenario','m','metric','snr'])params.set(id,document.getElementById(id).value);studio.href='papers/studio.html?'+params}
 follow();document.addEventListener('change',follow);studio.addEventListener('click',follow);"""
-    s=s.replace('</body>','<script>(()=>{'+hook+'})();</script></body>',1) if '</body>' in s else s+'\n<script>(()=>{'+hook+'})();</script>'
+    marker='</body>' if '</body>' in s else '</html>'
+    assert marker in s
+    s=s.replace(marker,'<script>(()=>{'+hook+'})();</script>'+marker,1)
     assert 'id="studio"' in s and 'function follow()' in s
     p.write_text(s)
+    for name in ('playground','vds','mrmp','ccss','lna','rf-sensing','cfar','array'):
+        p=out/(name+'.html')
+        src=p.read_text()
+        marker='<button id="reset">' if name in ('array','cfar') else '<span id="hubNote"'
+        assert marker in src, name
+        p.write_text(src.replace(marker,'<a href="papers/studio.html?mode=custom" title="Import the exported CSV to create a figure or PDF report">Plot a CSV</a>'+marker,1))
 
