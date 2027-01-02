@@ -40,7 +40,8 @@ jobs:
             test -s "dist/$file"
             cp "dist/$file" _site/
           done
-          python build_publications.py
+          python -m pip install --disable-pip-version-check reportlab==4.4.10 playwright==1.56.0
+          python academic.py
           # Request a fresh URL whenever an asset changes.
           for asset in style.css app.js profile.js publications.js editor.js changes.js merge.js; do
             digest=$(sha256sum "_site/$asset" | cut -c1-16)
@@ -48,6 +49,8 @@ jobs:
             grep -Fq "$asset?v=$digest" _site/index.html _site/edit.html
           done
           for file in _site/*.js; do node --check "$file"; done
+      - name: Test homepage navigation, publication filters and mobile layouts
+        run: python academic.py --test
       - name: Validate public sitemap and fingerprint pages
         id: pages
         shell: python
@@ -75,9 +78,10 @@ jobs:
               print('pages=' + json.dumps(pages, separators=(',', ':')), file=out)
               print('key=' + key, file=out)
       - name: Save verified snapshots
-        if: github.event_name != 'push' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main'
         run: |
-          git add dist/publications.js
+          git add dist/research-status.json
+          if [ "$GITHUB_EVENT_NAME" != "push" ]; then git add dist/publications.js; fi
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
