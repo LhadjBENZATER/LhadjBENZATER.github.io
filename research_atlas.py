@@ -236,11 +236,6 @@ update();
 
 def connect(site,records):
     build_studio(site)
-    # Legacy explorer has no explicit closing body tag.
-    bench=site/'benchmark.html'
-    raw=bench.read_text()
-    if '</html>\n<script>' in raw:
-        bench.write_text(raw.replace('</html>\n<script>','\n<script>',1)+'\n</body></html>')
     folder=site/'papers'
     (folder/'map.html').write_text(atlas(folder,records))
     (folder/'sdr.html').write_text(page('sdr','SDR Hardware Laboratory','Plan a receive-only experiment, compare an amplifier with a bypass path and prepare a run sheet. Select a stage to read the related research.',SDR,SDR_JS,SDR_STYLE))
@@ -305,5 +300,16 @@ def check(t,goto):
     assert t.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
     goto('benchmark.html?scenario=phase_180&m=64&snr=-5&metric=0&method=MRMP')
     assert 'scenario=phase_180' in t.locator('#studio').get_attribute('href')
+    t.set_viewport_size(dict(width=1180,height=820))
+    for page,button in [('benchmark','hubCSV'),('array','download'),('cfar','download'),('vds','csv'),('ccss','export'),('playground','csv'),('mrmp','csv'),('rf-sensing','csv'),('lna','csv'),('papers/sdr','sweep')]:
+        goto(page+'.html')
+        file=download('#'+button)
+        goto('papers/studio.html?mode=custom')
+        t.set_input_files('#numeric',dict(name='experiment.csv',mimeType='text/csv',buffer=file))
+        t.wait_for_function("document.getElementById('error').textContent !== 'Checking file…' && document.getElementById('paste').value !== document.getElementById('paste').defaultValue")
+        assert t.locator('#output').is_visible(),(page,t.inner_text('#error'))
+        assert t.inner_text('#tag')!='Local numeric data',page
+        assert download('#report').startswith(b'%PDF'),page
+        print('Lab CSV to report passed',page)
     print('CCSS scoring, validation, vector downloads, topic filters and SDR files passed.')
 
