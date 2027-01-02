@@ -134,7 +134,7 @@ DASH_JS=r"""
   });
   const selected=list.filter(p=>!year||p.year===year).sort((a,b)=>((b[key]??-1)-(a[key]??-1))||b.year-a.year||a.title.localeCompare(b.title));
   const scored=selected.filter(p=>Number.isFinite(p[key]));
-  el('coverage').textContent=(year||'All years')+' · '+selected.length+' records · '+scored.length+' with counts from '+el('source').selectedOptions[0].textContent;
+  el('coverage').textContent=(year||'All years')+' · '+selected.length+(selected.length===1?' record · ':' records · ')+scored.length+' with data from '+el('source').selectedOptions[0].textContent;
   el('ranked').replaceChildren();
   for(const p of selected.slice(0,limit)){
    const li=add(el('ranked'),'li',''),box=add(li,'div','');add(box,'a',p.title).href=p.id+'.html';
@@ -291,6 +291,8 @@ def produce():
     pending=watch(records,state)
     STATE.write_text(json.dumps(state,ensure_ascii=False,indent=2,sort_keys=True)+'\n')
     make_cv(records,stats)
+    from signal_labs import build as build_labs
+    build_labs(SITE)
     new=[('impact.html','Research impact','Explore citation counts, publication years and the status of conference proceedings.',dashboard(records,stats,state,pending)),
          ('phd.html','Doctoral research','Laboratoire Télécommunications · École Militaire Polytechnique · Algiers, Algeria',phd(records))]
     links=f'<a href="impact.html">Research impact</a><a href="phd.html">PhD research</a><a href="{CV}">Academic CV (PDF)</a>'
@@ -366,6 +368,30 @@ def browser_checks():
         for path in ('papers/impact.html','papers/phd.html','papers/citations.html','papers/reproduce.html'):
             goto(path)
             assert t.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),path
+        goto('lab.html')
+        t.locator('[data-filter="signals"]').click()
+        assert t.inner_text('#counter')=='2'
+        assert t.locator('[data-topics="signals"]:visible').count()==2
+        goto('cfar.html?step=0&pfa=0.01&seed=856')
+        assert t.inner_text('#n0')=='1.000%'
+        t.click('#again')
+        assert t.input_value('#seed')=='857'
+        t.click('#reset')
+        assert float(t.inner_text('#n0').rstrip('%'))>1
+        assert t.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+        goto('array.html')
+        assert t.inner_text('#n0')=='34 / 64'
+        t.click('#full')
+        assert t.inner_text('#n1')==t.inner_text('#n2')=='12.78°'
+        with t.expect_download() as down:
+            t.click('#download')
+        with down.value.path().open() as data:
+            rows=list(csv.reader(data))[1:]
+            assert len(rows)==721 and all(r[1]==r[2] for r in rows)
+        t.locator('#mask button').first.click()
+        assert t.inner_text('#n0')=='63 / 64'
+        assert t.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+        print('CA-CFAR calibration, beam pattern, grid selection and CSV passed.')
         br.close();server.shutdown()
         assert not errors,errors
         print('Homepage, publications, citation filters and mobile layouts passed.')
