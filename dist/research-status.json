@@ -1,0 +1,86 @@
+{
+  "checks": {
+    "isnib": {
+      "date": "2027-01-02",
+      "review": false,
+      "title": "A Hardware-Oriented Haar–SRM–RMP Compressive Spectrum-Sensing Chain with a Proposed PRH–OSCM–CFAR Detector"
+    },
+    "p15": {
+      "date": "2027-01-02",
+      "review": false,
+      "title": "Distributed Compressive Spectrum Sensing Implementation in Cognitive Radio Networks"
+    },
+    "p16": {
+      "date": "2027-01-02",
+      "review": false,
+      "title": "A Low-Power FPGA Implementation of Hardware-Accelerated DNN for Autonomous Vehicle Traffic Sign Recognition"
+    },
+    "p24": {
+      "date": "2027-01-02",
+      "review": false,
+      "title": "Real-Time Random Demodulator Front-End for Sub-Nyquist Spectrum Sensing on Low-Cost SDRs"
+    },
+    "p25": {
+      "date": "2027-01-02",
+      "review": false,
+      "title": "Real-Time Pattern Recognition Using Machine Learning on FPGA: A Scalable Approach for Video Stream Processing"
+    },
+    "p26": {
+      "date": "2027-01-02",
+      "review": false,
+      "title": "Novel UAV Datalink Interference Detection and Classification using a DNN Hardware Acceleration on FPGA"
+    },
+    "p27": {
+      "date": "2027-01-02",
+      "review": false,
+      "title": "Statistical Performance of Logarithmic-Linearization-based CFAR processors in Maritime Radar Scenarios"
+    },
+    "p30": {
+      "date": "2027-01-02",
+      "review": false,
+      "title": "Performance Assessment of Cooperative Spectrum Sensing Based on CNN Model"
+    },
+    "p31": {
+      "date": "2027-01-02",
+      "review": false,
+      "title": "Multiband Tuning of Photoconductive Antennas through Substrate Thickness Optimization for Terahertz Broadband Applications"
+    },
+    "p32": {
+      "date": "2027-01-02",
+      "review": false,
+      "title": "Adaptive impedance matching in terahertz photoconductive antennas integrating analytical modeling and full-wave simulation for selective frequency-band"
+    },
+    "p34": {
+      "date": "2027-01-02",
+      "review": false,
+      "title": "Intelligent Wideband Spectrum Awareness for 5G and Beyond via Dependence-Aware Compressed Sensing"
+    },
+    "p35": {
+      "date": "2027-01-02",
+      "review": false,
+      "title": "Integrating Artificial Intelligence into Compressive Spectrum Sensing for SDR-Based Cognitive Radios"
+    },
+    "p36": {
+      "date": "2027-01-02",
+      "review": false,
+      "title": "Enhanced Geometric Mean CFAR Processor for Radar Detection in Heavy-Tailed Clutter"
+    },
+    "p37": {
+      "date": "2027-01-02",
+      "review": false,
+      "title": "Development of an Interactive Framework for Photoconductive Antennas Optimization and Evaluation"
+    },
+    "p38": {
+      "date": "2027-01-02",
+      "review": false,
+      "title": "Reliability-Aware Cooperative Compressed Spectrum Sensing for Distributed SDR-Based Embedded Systems"
+    }
+  },
+  "history": {
+    "2026-12-27": [
+      74,
+      6,
+      2
+    ]
+  }
+}
