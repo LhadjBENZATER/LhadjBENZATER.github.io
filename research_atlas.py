@@ -302,7 +302,11 @@ def check(t,goto):
     assert 'scenario=phase_180' in t.locator('#studio').get_attribute('href')
     t.set_viewport_size(dict(width=1180,height=820))
     for page,button in [('benchmark','hubCSV'),('array','download'),('cfar','download'),('vds','csv'),('ccss','export'),('playground','csv'),('mrmp','csv'),('rf-sensing','csv'),('lna','csv'),('papers/sdr','sweep')]:
+        print('Checking CSV from',page,flush=True)
         goto(page+'.html')
+        if page=='playground':t.click('#exp')
+        t.locator('#'+button).wait_for(state='visible')
+        assert t.locator('#'+button).is_enabled(),page
         file=download('#'+button)
         goto('papers/studio.html?mode=custom')
         t.set_input_files('#numeric',dict(name='experiment.csv',mimeType='text/csv',buffer=file))
