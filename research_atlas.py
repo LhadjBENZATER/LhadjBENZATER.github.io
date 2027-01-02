@@ -148,8 +148,8 @@ IQ_BODY=r"""
 <div class="panel iqControls">
 <span class="kicker">Input</span>
 <div class="mode" role="group" aria-label="Signal source"><button id="demoIQ" aria-pressed="true">Example</button><button id="loadIQ" aria-pressed="false">My recording</button></div>
-<div id="demoSettings"><p class="noteText">Spot the steady tone at +250 kHz, the intermittent tone at −375 kHz and the rising chirp. This synthetic signal runs at 2 MS/s.</p>
-<button id="sampleIQ">Example I/Q · int16 ↓</button></div>
+<div id="demoSettings"><p class="noteText">Spot the steady tone at +250 kHz, the intermittent tone at −375 kHz and the rising chirp. Pin the first block, then show the second. The chirp reverses and the steady tone drops by about 6 dB.</p>
+<div class="actions"><button class="primary" id="blockIQ">Show second block</button><button id="sampleIQ">Example I/Q · int16 ↓</button></div><p class="foot">2 MS/s · 131,072 synthetic samples</p></div>
 <div id="fileSettings" hidden>
 <label>Raw I/Q file<input id="rawIQ" type="file"></label>
 <p class="foot">One channel, headerless, I then Q. Only the selected block is read. Your files stay in this browser.</p>
@@ -199,15 +199,16 @@ IQ_SCRIPT=r"""
 const $=id=>document.getElementById(id),val=id=>$(id).value,put=(id,s)=>$(id).textContent=s;
 const tau=2*Math.PI,level=p=>10*Math.log10(Math.max(1e-20,p)),number=(x,d=4)=>String(+x.toFixed(d));
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),ensure=(ok,msg)=>{if(!ok)throw new Error(msg)};
-const span=n=>128*n,offset=(r,i)=>(i-r.n/2)*r.fs/r.n/1000;
+const span=n=>Math.min(65536,128*n),offset=(r,i)=>(i-r.n/2)*r.fs/r.n/1000;
 function example(){
- const length=65536,raw=new ArrayBuffer(length*4),view=new DataView(raw);
+ const length=131072,raw=new ArrayBuffer(length*4),view=new DataView(raw);
  let state=93;
  function noise(){state=(Math.imul(state,1664525)+1013904223)>>>0;return .036*(state/4294967296-.5)}
  for(let k=0;k<length;k++){
-  const a=tau*k/8,b=-tau*3*k/16,c=tau*k*(-.42+.39*k/length);
-  const burst=(k%16384)>=8192?.19:0;
-  const part=fn=>Math.round(32768*(.42*fn(a)+burst*fn(b)+.13*fn(c)+noise()));
+  const t=k%65536,second=k>=65536;
+  const a=tau*k/8,b=-tau*3*k/16,c=tau*t*(-.42+.39*t/65536)*(second?-1:1);
+  const burst=(k%16384)>=8192 ? .19 : 0;
+  const part=fn=>Math.round(32768*((second ? .21 : .42)*fn(a)+burst*fn(b)+.13*fn(c)+noise()));
   view.setInt16(k*4,part(Math.cos),true);view.setInt16(k*4+2,part(Math.sin),true);
  }
  return raw
@@ -273,7 +274,7 @@ function compatible(a,b){
  return !!(a&&b&&a.fs===b.fs&&a.n===b.n&&a.rf===b.rf&&a.dc===b.dc)
 }
 const demo=example(),plot=$('iqPlot'),cursor=$('cursorIQ');
-let mine=false,version=0,active=null,pin=null,reference=null,geometry=null,heat=null;
+let mine=false,secondBlock=false,version=0,active=null,pin=null,reference=null,geometry=null,heat=null;
 function heatmap(r){
  const c=document.createElement('canvas');c.width=r.n;c.height=r.frames;
  const ctx=c.getContext('2d'),rgba=ctx.createImageData(c.width,c.height);
@@ -342,7 +343,7 @@ function drawReference(){
 function canMove(at,size,n){return at>=0&&at+n<=size}
 function show(r){
  active=r;heat=heatmap(r);$('iqHelp').hidden=true;
- put('sourceIQ',r.mine?'Local recording':'Synthetic example');put('iqFrame',r.frames+' frames · '+number(r.fs/r.n,4)+' Hz/bin');
+ put('sourceIQ',r.mine?'Local recording':'Synthetic example · block '+(secondBlock?2:1));put('iqFrame',r.frames+' frames · '+number(r.fs/r.n,4)+' Hz/bin');
  put('iqPeak',r.hasPeak?number(offset(r,r.peak),6)+' kHz':'No peak');$('peakIQ').disabled=!r.hasPeak;
  put('iqPower',r.power?number(10*Math.log10(r.power),2)+' dBFS':'−∞ dBFS');
  put('iqClip',r.full.toLocaleString('en-US')+' pairs');
@@ -363,11 +364,11 @@ async function run(){
   if(mine&&!source)return;
   if(mine)for(const id of ['rateIQ','rfIQ','startIQ'])ensure($(id).validity.valid,'Check the sample rate, center frequency and start index.');
   const fs=mine?+val('rateIQ')*1e6:2e6,rf=mine&&val('rfIQ')!==''?+val('rfIQ'):null;
-  const total=(mine?source.size:demo.byteLength)/bytes,start=mine?+val('startIQ'):0;
+  const total=(mine?source.size:demo.byteLength)/bytes,start=mine?+val('startIQ'):(secondBlock?65536:0);
   ensure(Number.isSafeInteger(total),'File size does not match whole I/Q pairs. Check the format.');
   ensure(canMove(start,total,n),'This position needs '+n+' complex samples. Try an earlier start or a smaller FFT.');
   const end=Math.min(start+span(n),total);
-  const raw=mine?await source.slice(start*bytes,end*bytes).arrayBuffer():demo.slice(0,end*bytes);
+  const raw=mine?await source.slice(start*bytes,end*bytes).arrayBuffer():demo.slice(start*bytes,end*bytes);
   if(stamp!==version)return;
   show(analyze(raw,{mine,n,dc,bytes,fs,rf,start,total}))
  }catch(err){if(stamp===version){active=null;$('iqOutput').hidden=true;put('iqError',err.message)}}
@@ -376,6 +377,11 @@ function selectSource(file){
  mine=file;$('demoIQ').setAttribute('aria-pressed',!file);$('loadIQ').setAttribute('aria-pressed',file);
  $('fileSettings').hidden=!file;$('demoSettings').hidden=file;run()
 }
+$('blockIQ').onclick=()=>{
+ secondBlock=!secondBlock;
+ put('blockIQ',secondBlock?'Show first block':'Show second block');
+ run()
+};
 $('demoIQ').onclick=()=>selectSource(false);$('loadIQ').onclick=()=>selectSource(true);
 $('usePlan').onclick=()=>{
  $('encodingIQ').value=val('format');$('rateIQ').value=val('rate');$('rfIQ').value=val('freq');$('startIQ').value=0;run()
@@ -603,8 +609,11 @@ def check(t,goto):
     assert t.locator('#iqPlot').is_visible()
     assert 'rateIQ' not in result['setup'] and result['checks'] and len(result['checks'])==5
     raw=download('#sampleIQ')
-    assert len(raw)==65536*4
+    assert len(raw)==131072*4
     t.click('#pinIQ')
+    t.click('#blockIQ')
+    assert 'Δ -6.02 dB' in t.inner_text('#binText')
+    t.click('#blockIQ')
     t.click('#loadIQ')
     t.set_input_files('#rawIQ',dict(name='sample.iq',mimeType='application/octet-stream',buffer=raw))
     t.locator('#iqOutput').wait_for()
@@ -617,7 +626,9 @@ def check(t,goto):
     assert float(max(rows,key=lambda a:float(a[1]))[0])==250
     t.click('#nextIQ')
     t.locator('#iqOutput').wait_for()
-    assert '32768–65535' in t.inner_text('#iqRange')
+    assert '65536–131071' in t.inner_text('#iqRange')
+    assert 'Δ -6' in t.inner_text('#binText')
+    assert t.locator('#nextIQ').is_disabled()
     t.click('#prevIQ')
     t.locator('#iqOutput').wait_for()
     t.select_option('#fftIQ','1024')
