@@ -181,6 +181,7 @@ matlab_demos = {
     'p11': ('https://github.com/LhadjBENZATER/Multivector-Redused-set-Matching-Pursuit', 'demo_mrmp', 'v1.1.0', '10.5281/zenodo.24430048'),
 }
 
+citation_records={}
 for p in records:
  identity=p['doi'].lower() or p['title']
  identity=title_alias.get(identity,identity)
@@ -213,6 +214,7 @@ for p in records:
   continue
  url=root+'papers/'+key+'.html';urls.append(url)
  cite=bib(dict(p,title=title),key,i)
+ citation_records[key]=(dict(p,title=title),authorlist(p),cite,venue_for(p,i))
  (folder/(key+'.bib')).write_text(cite);allbib.append(cite)
  fields=[('title',title),('publication_date',str(p['year']))]+[('author',a) for a in authorlist(p)]
  if p['doi']:fields.append(('doi',p['doi']))
@@ -320,7 +322,7 @@ for p in records:
 (folder/'index.html').write_text(page('Publication archive','<h1>Publication archive</h1><p>Explore individual papers, research summaries and available files.</p><div class="actions"><a download href="all.bib">Download all BibTeX</a></div><input type="search" aria-label="Filter papers" placeholder="Search by author, topic, venue or year" oninput="for(let a of document.querySelectorAll(\'article\'))a.hidden=!a.textContent.toLowerCase().includes(this.value.toLowerCase())"><p id="empty" hidden>No matching records</p>'+''.join(x for _,x,_ in sorted(entries))+'<script>document.querySelector("input").addEventListener("input",()=>document.getElementById("empty").hidden=!!document.querySelector("article:not([hidden])"))</script>'))
 # List only canonical, public URLs. Keep the text version as an independent fallback.
 import xml.etree.ElementTree as ET
-public_urls=list(dict.fromkeys([root,root+'papers/']+urls))
+public_urls=list(dict.fromkeys([root,root+'papers/',root+'papers/citations.html',root+'papers/reproduce.html']+urls))
 assert all(u.startswith(root) and 'p08.html' not in u for u in public_urls)
 urlset=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
 for addr in public_urls:
@@ -537,3 +539,7 @@ with (out/'style.css').open('a') as style:
 
 # Publish the Bing ownership file with each GitHub Pages build.
 (out / 'BingSiteAuth.xml').write_bytes(b'<?xml version="1.0"?>\n<users>\n\t<user>A783AD80D61F988791AC9FC23AAF0127</user>\n</users>')
+
+# Use the same corrected records, exclusions and DOIs as the publication archive.
+from research_centers import publish
+publish(out, citation_records, matlab_demos)
