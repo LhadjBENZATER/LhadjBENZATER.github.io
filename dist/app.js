@@ -6,7 +6,7 @@ $('bio').textContent=profile.bio
 $('scholar').href=profile.scholar
 $('menu').onclick=()=>$('menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'))
 $('nav').onclick=()=>{$('nav').classList.remove('open');$('menu').setAttribute('aria-expanded',false)}
-function active(){let a=[...$('nav').children],current=a.filter(x=>document.querySelector(x.hash).getBoundingClientRect().top<150).pop()
+function active(){let a=[...$('nav').children],current=a.filter(x=>x.hash && document.getElementById(x.hash.slice(1))?.getBoundingClientRect().top<150).pop()
 if(innerHeight+scrollY>=document.body.scrollHeight-3)current=a.at(-1)
 a.forEach(x=>x.classList.toggle('active',x===current))}
 onscroll=active;active()
